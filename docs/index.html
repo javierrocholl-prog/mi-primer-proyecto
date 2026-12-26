@@ -44,7 +44,7 @@ h1{margin:0;font-size:28px;line-height:1;font-weight:800;overflow:hidden;text-ov
 .med.bajo span,.med.bajo b{color:var(--mal)}.med.bajo i{background:var(--mal)}
 #escena{flex:1;position:relative;overflow:hidden;background:var(--c1);touch-action:none}
 #fondo{position:absolute;inset:0;width:100%;height:100%}
-#mascota{position:absolute;left:50%;bottom:3%;width:min(86vw,58vh,540px);aspect-ratio:400/310;margin-left:calc(min(86vw,58vh,540px)/-2);transform:translateX(var(--x,0px));transition:transform var(--t,0s) linear;background:none;padding:0}
+#mascota{position:absolute;left:50%;bottom:3%;width:min(86vw,58vh,540px);aspect-ratio:400/310;margin-left:calc(min(86vw,58vh,540px)/-2);transform:translate(var(--x,0px),var(--y,0px)) scale(var(--s,1));transform-origin:50% 94.2%;transition:transform var(--t,0s) linear;background:none;padding:0}
 #mascota>svg{width:100%;height:100%;overflow:visible;display:block}
 #mascota:focus-visible{outline-offset:-4px;border-radius:40px}
 #talla{transform-origin:200px 292px;transform:scale(var(--talla,1))}
@@ -80,6 +80,12 @@ h1{margin:0;font-size:28px;line-height:1;font-weight:800;overflow:hidden;text-ov
 @keyframes zeta{30%{opacity:1}100%{opacity:0;transform:translate(24px,-46px)}}
 .izq #zzz{transform:translate(400px) scaleX(-1)}
 .bano #cuerpo{animation:none;transform:translateY(32px)}.bano .pata,.bano #sombra{display:none}
+#frente{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}.nadando #frente{display:block}
+#olas{display:none}.agua #olas{display:inline}.agua #sombra{display:none}.agua #lado{clip-path:url(#kA)}
+.agua #cuerpo{animation:flota 2.6s ease-in-out infinite}@keyframes flota{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(9px) rotate(1.5deg)}}
+.agua.salta #cuerpo{animation:salto .55s ease-out 2}
+.onda{transform-origin:195px 203px;animation:onda 3s ease-out infinite}.onda:nth-child(2){animation-delay:-1.5s}
+@keyframes onda{from{transform:scale(.8);opacity:.8}to{transform:scale(1.35);opacity:0}}
 .vapor{animation:vapor 3.5s ease-out infinite;opacity:0}.vapor:nth-child(2n){animation-delay:-1.4s}.vapor:nth-child(3n){animation-delay:-2.5s}
 @keyframes vapor{35%{opacity:.6}100%{opacity:0;transform:translateY(-90px)}}
 #noche{position:absolute;inset:0;background:#0b1430;opacity:0;transition:opacity .8s;pointer-events:none}
@@ -105,7 +111,7 @@ h1{margin:0;font-size:28px;line-height:1;font-weight:800;overflow:hidden;text-ov
 #marcador button{margin-left:auto;background:var(--panel);min-height:44px;padding:0 18px;border-radius:16px;font-weight:700}
 .jugando #mascota{width:210px;margin-left:-105px}
 .jugando #globo{display:none}
-nav{background:var(--panel);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:10px max(10px,calc(50vw - 380px)) 12px;z-index:3}
+nav{background:var(--panel);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:10px max(10px,calc(50vw - 380px)) 12px;z-index:3}
 nav button{background:var(--panel2);border-radius:18px;min-height:68px;padding:6px 2px 4px;font-weight:700;font-size:15px;display:grid;justify-items:center;align-content:center;line-height:1.2;box-shadow:0 4px 0 #0f2622}
 nav button:active{transform:translateY(3px);box-shadow:0 1px 0 #0f2622}
 nav button[aria-pressed=true]{background:var(--acento);color:var(--sobre)}
@@ -128,6 +134,7 @@ label{display:block;font-weight:600;margin-bottom:6px}
 .pri{background:var(--acento);color:var(--sobre);font-weight:800;font-size:19px;min-height:52px;border-radius:16px;width:100%;margin-top:12px}
 .teclas{display:none}@media(pointer:fine) and (min-width:700px){.teclas{display:block;font-size:14px;margin:14px 0 0}}
 @media(max-width:420px){h1{font-size:24px}.med b{display:none}nav button{font-size:14px}}
+@media(max-width:480px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav button{justify-content:center;min-height:48px;grid-auto-flow:column;gap:6px;align-items:center;padding:4px 2px}nav svg{width:28px;height:28px}}
 @media(max-height:520px){nav button{min-height:50px;grid-auto-flow:column;gap:6px;align-items:center}nav svg{width:26px;height:26px}header{padding-block:2px 6px}}
 @media(prefers-reduced-motion:reduce){#app *{animation:none!important;transition:none!important}#zzz text,.vapor{opacity:.6}}
 </style>
@@ -145,6 +152,7 @@ label{display:block;font-weight:600;margin-bottom:6px}
 <symbol id="i-bano" viewBox="0 0 48 48"><path d="M4 25h40c0 12-6 18-14 18H18C10 43 4 37 4 25z" fill="#8fd8e0"/><path d="M4 25h40v5H4z" fill="#d9f5f5"/><path d="M15 20c-4-5 4-7 0-13M24 20c-4-5 4-7 0-13M33 20c-4-5 4-7 0-13" stroke="#d9f5f5" stroke-width="3.500" fill="none" stroke-linecap="round"/></symbol>
 <symbol id="i-luna" viewBox="0 0 48 48"><path d="M30 5a20 20 0 1 0 13 28A17 17 0 0 1 30 5z" fill="#ffe08a"/><path d="M33 13h9l-9 10h9" stroke="#fff8e7" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-tienda" viewBox="0 0 48 48"><path d="M8 20h32v23H8z" fill="#f2d9a6"/><path d="M27 27h9v16h-9z" fill="#8a5426"/><path d="M12 27h11v9H12z" fill="#7cc7cf"/><path d="M7 6h34l4 14a6 6 0 0 1-10 2 7 7 0 0 1-11 0 7 7 0 0 1-11 0 6 6 0 0 1-10-2z" fill="#ff6b5e"/><path d="M18 6h6v16a7 7 0 0 1-11 0zM30 6h6l-1 16a7 7 0 0 1-5 2z" fill="#fff3d6"/></symbol>
+<symbol id="i-nadar" viewBox="0 0 48 48"><path d="M10 34c-1-11 2-20 10-21 1-6 7-6 8 0 8 1 15 3 15 12 0 7-5 9-13 9z" fill="#c08850"/><path d="M36 15c5 1 7 5 7 10 0 6-3 8-8 9-2-6-2-13 1-19z" fill="#7b4a26"/><circle cx="28" cy="21" r="2.500" fill="#22120a"/><path d="M3 34q5-6 10.500 0t10.500 0 10.500 0 10.500 0v9H3z" fill="#69bdb9"/><path d="M3 34q5-6 10.500 0t10.500 0 10.500 0 10.500 0" stroke="#d9f5f5" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
 <symbol id="i-jabon" viewBox="0 0 64 64"><rect x="8" y="22" width="48" height="30" rx="13" fill="#e8799b"/><rect x="8" y="18" width="48" height="29" rx="13" fill="#ffb3c8"/><rect x="18" y="25" width="28" height="14" rx="7" fill="none" stroke="#e8799b" stroke-width="3"/><circle cx="14" cy="14" r="7" fill="#eafafa"/><circle cx="27" cy="9" r="5" fill="#eafafa"/><circle cx="50" cy="14" r="6" fill="#eafafa"/></symbol>
 <symbol id="i-cepillo" viewBox="0 0 64 64"><path d="M9 34h46l-3 17-5-2-4 4-5-4-5 4-5-4-5 4-5-4-6 2z" fill="#fff3d6"/><path d="M18 37v11M27 37v12M36 37v12M45 37v11" stroke="#d9bd83" stroke-width="3" stroke-linecap="round"/><path d="M5 27c0-5 4-7 9-7 6 0 8-10 18-10s12 10 18 10c5 0 9 2 9 7 0 6-3 9-8 9H13c-5 0-8-3-8-9z" fill="#c9772e"/><path d="M12 25c8 0 10-10 20-10" stroke="#f0ac68" stroke-width="4" fill="none" stroke-linecap="round"/></symbol>
 <symbol id="i-ducha" viewBox="0 0 64 64"><path d="M32 4v14" stroke="#7d8590" stroke-width="7" stroke-linecap="round"/><path d="M10 34c0-12 10-19 22-19s22 7 22 19z" fill="#a9b2bb"/><path d="M17 29c2-6 7-9 13-10" stroke="#e6ebef" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="7" y="32" width="50" height="7" rx="3.500" fill="#7d8590"/><path d="M15 45v6M26 45v12M38 45v6M49 45v12" stroke="#8fe0f0" stroke-width="5" stroke-linecap="round"/></symbol>
@@ -164,6 +172,7 @@ label{display:block;font-weight:600;margin-bottom:6px}
 <linearGradient id="gP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08850"/><stop offset="1" stop-color="#99612f"/></linearGradient>
 <linearGradient id="gH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9935a"/><stop offset="1" stop-color="#a36a38"/></linearGradient>
 <clipPath id="kC"><path d="M52 206C48 142 86 104 150 102c38-2 72 2 98 22 26 22 30 66 14 98-14 30-60 40-112 40-62 0-94-12-98-56z"/></clipPath>
+<clipPath id="kA"><path d="M-200-200h800v403h-800z"/></clipPath>
 <g id="palma"><path d="M-4 0C-2-50-3-90 0-120h6C5-80 6-40 8 0z"/><path d="M3-118c-26-22-46-14-54 4 18-8 34-6 54-4zM3-118c-10-34-32-38-46-30 20 4 34 14 46 30zM3-118c2-36 22-44 38-36-18 6-30 18-38 36zM3-118c26-20 48-10 54 8-18-10-34-10-54-8zM3-118c-18 2-32 14-34 32 10-14 20-24 34-32zM3-118c18 2 32 16 33 34-9-16-19-26-33-34z"/></g>
 </defs></svg>
 
@@ -187,10 +196,10 @@ label{display:block;font-weight:600;margin-bottom:6px}
   <g stroke="var(--c2)" stroke-width="5" stroke-linecap="round" opacity=".55"><path d="M600 628h84M560 648h130M620 670h70M180 640h60M330 690h90M820 660h70M80 690h50M740 716h60"/></g>
   <g fill="var(--pasto2)"><ellipse cx="300" cy="664" rx="42" ry="9"/><ellipse cx="366" cy="650" rx="24" ry="6"/><ellipse cx="790" cy="690" rx="46" ry="10"/></g>
   <path d="M296 660c-10-8-8-16 0-20 8 4 10 12 0 20zM296 660c-16 0-20-8-20-14 10 0 18 4 20 14zM296 660c16 0 20-8 20-14-10 0-18 4-20 14z" fill="#ff9dba"/>
-  <path d="M0 742c160-40 330-22 500-14 180 8 340-22 500 4v268H0z" fill="var(--pasto)"/>
+  <g id="orilla"><path d="M0 742c160-40 330-22 500-14 180 8 340-22 500 4v268H0z" fill="var(--pasto)"/>
   <path d="M0 880c220-56 460-20 620-24 160-4 270-30 380-10v154H0z" fill="var(--pasto2)" opacity=".55"/>
   <g id="juncos" stroke="var(--junco)" stroke-linecap="round" fill="none"></g>
-  <g id="flores"></g>
+  <g id="flores"></g></g>
  </svg>
  <button id="mascota" aria-label="Hacerle mimos al capibara"><svg viewBox="0 0 400 310" aria-hidden="true">
   <g id="talla">
@@ -227,8 +236,10 @@ label{display:block;font-weight:600;margin-bottom:6px}
    <g id="espuma"></g>
   </g>
   <g id="zzz" fill="#fff8e7" font-weight="800" font-family="'Baloo 2',sans-serif"><text x="330" y="66" font-size="28">z</text><text x="350" y="50" font-size="38">z</text><text x="370" y="36" font-size="30">z</text></g></g>
+  <g id="olas" fill="none" stroke="#eafafa" stroke-width="5" stroke-linecap="round"><ellipse class="onda" cx="195" cy="203" rx="165" ry="17"/><ellipse class="onda" cx="195" cy="203" rx="165" ry="17"/><path d="M34 203c40 16 100 20 165 20s112-6 140-20c-24-7-280-7-305 0z" fill="var(--agua1)" stroke="none"/><path d="M34 203c40 16 100 20 165 20s112-6 140-20" opacity=".85"/></g>
   <g class="bs" id="bano2"></g>
   </g></svg></button>
+ <svg id="frente" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#orilla"/></svg>
  <div id="util" hidden aria-hidden="true"><svg><use id="utilUso" href="#i-jabon"/></svg></div>
  <div id="noche"></div>
  <div id="globo" role="status" class="no"></div>
@@ -250,14 +261,14 @@ const MED=[['comida','Comida','#ffb13d'],['diversion','Diversión','#ff7fa5'],['
 const BAJA={comida:8,diversion:9,energia:6,limpieza:5};           // puntos por hora
 const COMIDAS=[{id:'pasto',n:'Pasto',p:0,c:18,d:0},{id:'naranja',n:'Naranja',p:3,c:25,d:6},{id:'choclo',n:'Choclo',p:5,c:40,d:5},{id:'sandia',n:'Sandía',p:8,c:55,d:15}];
 const ACC=[{id:'naranja',n:'Naranja',p:15,z:'cabeza',v:'228 4 56 60'},{id:'flor',n:'Flor',p:20,z:'cabeza',v:'218 22 66 60'},{id:'bufanda',n:'Bufanda',p:35,z:'cuello',v:'164 78 100 176'},{id:'paja',n:'Sombrero',p:40,z:'cabeza',v:'180 2 144 78'},{id:'lentes',n:'Anteojos',p:50,z:'cara',v:'220 56 104 60'},{id:'pajaro',n:'Benteveo',p:80,z:'lomo',v:'70 50 86 68'},{id:'corona',n:'Corona',p:150,z:'cabeza',v:'208 2 92 66'}];
-const ACCIONES=[['comer','Comer','i-sandia'],['jugar','Jugar','i-pelota'],['banar','Bañar','i-bano'],['dormir','Dormir','i-luna'],['tienda','Tienda','i-tienda']];
-const FRASES={comida:['Me hace ruido la panza.','¿Hay pastito?','Una sandía vendría bien.'],diversion:['Me aburro un poco.','¿Jugamos a las naranjas?'],energia:['Se me cierran los ojos.','Necesito una siesta.'],limpieza:['Tengo barro hasta en las orejas.','¿Me preparás el baño?'],
+const ACCIONES=[['comer','Comer','i-sandia'],['jugar','Jugar','i-pelota'],['banar','Bañar','i-bano'],['nadar','Nadar','i-nadar'],['dormir','Dormir','i-luna'],['tienda','Tienda','i-tienda']];
+const FRASES={comida:['Me hace ruido la panza.','¿Hay pastito?','Una sandía vendría bien.'],diversion:['Me aburro un poco.','¿Jugamos a las naranjas?'],energia:['Se me cierran los ojos.','Necesito una siesta.'],agua:['El agua está bárbara.','Soy un tronco que flota.','Acá me quedo a vivir.','Vi un pececito.','¡Tirate vos también!'],limpieza:['Tengo barro hasta en las orejas.','¿Me preparás el baño?'],
  bien:['Qué lindo está el pastito.','Todo tranquilo por acá.','Los pájaros son mis amigos.','No hay apuro.','Me gusta estar con vos.','Miro la laguna y se me pasa todo.','¿Mimos?']};
 // ---------- estado ----------
 const nuevo=()=>({nombre:'',nacio:Date.now(),t:Date.now(),saved:0,comida:70,diversion:65,energia:85,limpieza:75,duerme:false,xp:0,plata:20,tiene:[],puesto:{},dia:'',record:0});
 const sano=o=>{const n=nuevo();if(!o||typeof o!=='object')return n;for(const k in n)if(typeof o[k]===typeof n[k]&&(typeof n[k]!=='number'||isFinite(o[k])))n[k]=o[k];
  n.nombre=n.nombre.slice(0,14);n.tiene=(Array.isArray(n.tiene)?n.tiene:[]).filter(x=>ACC.some(a=>a.id===x));n.puesto={...(n.puesto||{})};for(const m of MED)n[m[0]]=lim(n[m[0]]);return n};
-let s=nuevo(),mudo=false,juego=null,ocupado=false,nube=null,tn=0;
+let s=nuevo(),mudo=false,juego=null,ocupado=false,nado=false,nube=null,tn=0;
 try{s=sano(JSON.parse(localStorage.getItem(CLAVE)));mudo=localStorage.getItem(CLAVE+'-mudo')==='1'}catch{}
 // El tiempo pasa aunque el juego esté cerrado: se calcula por la hora guardada.
 function avanzar(){const a=Date.now();let h=(a-s.t)/36e5;s.t=a;if(!(h>0))return;h=Math.min(h,240);
@@ -279,7 +290,7 @@ $('juncos').innerHTML=[20,60,110,265,290,712,738,890,935,975].map((x,i)=>{const 
 $('flores').innerHTML=[[60,850],[180,930],[290,800],[345,955],[655,960],[715,815],[830,900],[930,840],[470,775],[575,780]].map(([x,y],i)=>`<g transform="translate(${x} ${y})" fill="${i%2?'#ffe066':'#fff3e0'}"><circle cx="-7" r="6"/><circle cx="7" r="6"/><circle cy="-7" r="6"/><circle cy="7" r="6"/><circle r="5" fill="#f58a07"/></g>`).join('');
 $('bano2').innerHTML=`<path d="M9 252c40 16 100 26 196 26s156-10 196-26c4 34-80 52-196 52S5 286 9 252z" fill="#5cbcc8"/><path d="M30 262c50 14 110 18 175 18s125-4 175-18" stroke="#d9f5f5" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>`+[[4,268,30],[52,286,32],[108,297,30],[168,302,34],[232,302,32],[292,297,34],[348,286,32],[398,268,30]].map(([x,y,r],i)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.6}" fill="${i%2?'#7d8590':'#939ca6'}"/><path d="M${x-r*.6} ${y-5}q${r*.5} -11 ${r} -5" stroke="#c3cbd2" stroke-width="4" fill="none" stroke-linecap="round"/>`).join('')+[70,130,200,300,350].map(x=>`<ellipse class="vapor" cx="${x}" cy="225" rx="24" ry="13" fill="#fff"/>`).join('');
 // En pantallas anchas se baja el encuadre para que se vean el sol y las palmeras.
-const roF=new ResizeObserver(()=>{const v=1000*E.clientHeight/Math.max(1,E.clientWidth),ancho=v<590,y=ancho?Math.max(410,890-v):0;$('fondo').setAttribute('viewBox',ancho?`0 ${y} 1000 ${v}`:'0 0 1000 1000');for(const i of ['soles','luna'])$(i).setAttribute('transform',ancho?`translate(20 ${i==='luna'?130:85})`:'')});roF.observe(E);
+const roF=new ResizeObserver(()=>{const v=1000*E.clientHeight/Math.max(1,E.clientWidth),ancho=v<590,y=ancho?Math.max(410,890-v):0;for(const f of ['fondo','frente'])$(f).setAttribute('viewBox',ancho?`0 ${y} 1000 ${v}`:'0 0 1000 1000');for(const i of ['soles','luna'])$(i).setAttribute('transform',ancho?`translate(20 ${i==='luna'?130:85})`:'');if(nado)flotar()});roF.observe(E);
 function pintar(){
  for(const [k] of MED){const e=$('m-'+k),v=Math.round(s[k]);e.classList.toggle('bajo',v<25);e.querySelector('i').style.width=v+'%';e.querySelector('b').textContent=v;e.querySelector('.barra').setAttribute('aria-valuenow',v)}
  $('h1').textContent=s.nombre||'Mi capibara';$('etapa').textContent=`${etapa()}, nivel ${nivel()}`;$('plata').textContent=s.plata;
@@ -288,6 +299,7 @@ function pintar(){
  P.classList.toggle('sucio',s.limpieza<35);P.classList.toggle('triste',!s.duerme&&MED.some(m=>s[m[0]]<20));
  document.querySelectorAll('.ac').forEach(e=>{const a=ACC.find(a=>a.id===e.dataset.a);e.style.display=s.puesto[a.z]===a.id?'':'none'});
  const d=$('b-dormir');d.setAttribute('aria-pressed',s.duerme);d.lastChild.textContent=s.duerme?'Despertar':'Dormir';
+ const w=$('b-nadar');w.setAttribute('aria-pressed',nado);w.lastChild.textContent=nado?'Salir':'Nadar';if(nado)flotar();
  $('ondas').style.display=mudo?'none':'';$('sonido').setAttribute('aria-pressed',!mudo);
  const h=new Date().getHours();R.dataset.hora=h>=20||h<6?'noche':h>=18||h<8?'tarde':'dia'}
 let tg;function decir(t,ms=3800){const g=$('globo');g.textContent=t;g.classList.remove('no');clearTimeout(tg);tg=setTimeout(()=>g.classList.add('no'),ms)}
@@ -298,7 +310,7 @@ function sumar(o){avanzar();const antes=nivel(),e=etapa();for(const k in o)if(k=
  guardar();pintar()}
 // ---------- acciones ----------
 let tm=0;function mimos(){if(juego||ocupado||!s.nombre)return;if(s.duerme){decir('Zzz… mmm…');return}
- chispas('i-corazon',3);nota(660,880);clase('feliz',1400);const a=Date.now();if(a-tm>8000){tm=a;sumar({diversion:3,xp:1});decir(azar(['Ahí, justo ahí.','Qué lindo.','Más, más.','Rascame la oreja.']),2200)}}
+ if(nado){salpicar(6);clase('salta',1100)}else chispas('i-corazon',3);nota(660,880);clase('feliz',1400);const a=Date.now();if(a-tm>8000){tm=a;sumar({diversion:3,xp:1});decir(azar(nado?['¡Splash!','¡Te mojé!','¡Bomba!']:['Ahí, justo ahí.','Qué lindo.','Más, más.','Rascame la oreja.']),2200)}}
 async function comer(c){if(s.comida>96){cerrarD();decir('Estoy que reviento. Más tarde.');return}
  if(s.plata<c.p){$('pC').textContent=`Te faltan ${c.p-s.plata} monedas. Se ganan jugando.`;nota(200);return}
  cerrarD();ocupado=true;$('comida').setAttribute('href','#i-'+c.id);sumar({plata:-c.p,comida:c.c,diversion:c.d,limpieza:-3,xp:4});
@@ -329,9 +341,25 @@ function finBano(){const l=lava;if(!l)return;lava=null;soltar=true;clearTimeout(
  if(!hecho){decir('Bueno, otro día.');pintar();return}
  sumar({limpieza:(100-s.limpieza)*hecho,diversion:10*hecho,xp:Math.round(8*hecho)});
  if(todo){clase('feliz',1600);clase('salta',1100);chispas('i-brillo',8);nota(523,659,784,1046);decir(azar(['¡Como nuevo!','Quedé hecho una seda.','Brillo más que la laguna.']))}else decir('Quedé lavado a medias.')}
+// Nadar: entra a la laguna, va y viene por el agua y sale con el mismo botón (o cuando se cansa).
+const AGUA=203,espera=ms=>new Promise(r=>setTimeout(r,quieto?0:ms));let tNado=0,tBrazada=0,vueltas=0;
+function flotar(){ // apoya la línea de flotación del dibujo sobre el agua del fondo
+ const f=$('fondo').getScreenCTM();if(!f)return;const esc=.58,k=P.offsetWidth/400,ta=parseFloat(P.style.getPropertyValue('--talla'))||1;
+ const agua=new DOMPoint(500,694).matrixTransform(f).y-E.getBoundingClientRect().top;
+ P.style.setProperty('--s',esc);P.style.setProperty('--y',agua-(P.offsetTop+k*292-esc*k*(292-AGUA)*ta)+'px')}
+function salpicar(n){chispas('i-gota',n)}
+async function nadar(){if(s.duerme){decir('Está durmiendo. Tocá Despertar primero.');return}if(s.energia<15){decir('Estoy sin pilas para nadar. Mejor una siesta.');return}
+ ocupado=true;nado=true;vueltas=0;clearTimeout(pasear.t);decir('¡Al agua!',2000);P.classList.add('camina');mover(0,.9);pintar();await espera(900);
+ P.classList.remove('camina','izq');P.classList.add('agua');E.classList.add('nadando');ocupado=false;salpicar(10);nota(587,440,330);clase('feliz',1600);
+ tNado=setInterval(chapotear,3000);tBrazada=setTimeout(brazada,1200)}
+function brazada(){if(!nado||quieto)return;const m=Math.max(0,E.clientWidth/2-P.offsetWidth*.3),nx=(x>0?-1:1)*Math.random()*Math.min(m,460),seg=Math.max(1,Math.abs(nx-x)/45);mover(nx,seg);tBrazada=setTimeout(brazada,seg*1000+900)}
+function chapotear(){if(!nado||document.hidden)return;sumar({diversion:1.5,energia:-1,limpieza:s.limpieza<70?1.5:0,xp:++vueltas%4?0:1});if(s.energia<10)salirAgua('Ya nadé bastante. Estoy fundido.')}
+async function salirAgua(t){if(!nado||ocupado)return;ocupado=true;nado=false;clearInterval(tNado);clearTimeout(tBrazada);salpicar(8);nota(330,440,587);
+ P.classList.remove('agua');E.classList.remove('nadando');P.style.setProperty('--y','0px');P.style.setProperty('--s',1);P.classList.add('camina');mover(0,.9);guardar();pintar();await espera(900);
+ P.classList.remove('camina','izq');ocupado=false;decir(t||azar(['¡Qué chapuzón!','Me sacudo y listo.','Quedé fresquito.']))}
 function dormir(){avanzar();if(!s.duerme&&s.energia>92){decir('No tengo nada de sueño.');return}
  s.duerme=!s.duerme;centrar();if(s.duerme){nota(523,440,349);decir('Buenas noches…');sumar({xp:2})}else{nota(349,440,523);guardar();pintar();decir(s.energia>60?'¡Buen día!':'Cinco minutitos más…')}}
-function accion(k){if(lava){decir(PASOS[lava.paso].t);return}if(ocupado||juego||!s.nombre)return;avanzar();pintar();if(k==='dormir')return dormir();if(k==='tienda')return tienda();
+function accion(k){if(lava){decir(PASOS[lava.paso].t);return}if(ocupado||juego||!s.nombre)return;avanzar();pintar();if(k==='nadar')return nado?salirAgua():nadar();if(nado)return salirAgua().then(()=>accion(k));if(k==='dormir')return dormir();if(k==='tienda')return tienda();
  if(s.duerme){decir('Está durmiendo. Tocá Despertar primero.');return}
  if(k==='comer')return menuComer();if(k==='banar')return banar();if(s.energia<15){decir('Estoy sin pilas. Mejor una siesta.');return}jugar()}
 ACCIONES.forEach(([k])=>$('b-'+k).onclick=()=>accion(k));P.onclick=()=>{if(!soltar)mimos();soltar=false};
@@ -356,7 +384,7 @@ function regalo(){const d=new Date(),k=`${d.getFullYear()}-${d.getMonth()+1}-${d
 // ---------- pasear ----------
 let x=0;function mover(nx,seg){P.classList.toggle('izq',nx<x);x=nx;P.style.setProperty('--t',seg+'s');P.style.setProperty('--x',x+'px')}
 function centrar(){P.classList.remove('camina');mover(0,.4);P.classList.remove('izq')}
-function pasear(){if(juego||ocupado||s.duerme||quieto||!s.nombre||document.hidden||D.open||N.open)return;const m=Math.max(0,(E.clientWidth-P.clientWidth*.9)/2);if(m<12)return;const nx=(Math.random()*2-1)*Math.min(m,420),seg=Math.abs(nx-x)/60;if(seg<.4)return;mover(nx,seg);P.classList.add('camina');clearTimeout(pasear.t);pasear.t=setTimeout(()=>P.classList.remove('camina'),seg*1000)}
+function pasear(){if(nado||juego||ocupado||s.duerme||quieto||!s.nombre||document.hidden||D.open||N.open)return;const m=Math.max(0,(E.clientWidth-P.clientWidth*.9)/2);if(m<12)return;const nx=(Math.random()*2-1)*Math.min(m,420),seg=Math.abs(nx-x)/60;if(seg<.4)return;mover(nx,seg);P.classList.add('camina');clearTimeout(pasear.t);pasear.t=setTimeout(()=>P.classList.remove('camina'),seg*1000)}
 // ---------- juego: atrapar naranjas ----------
 const tec={};
 function jugar(){clearTimeout(pasear.t);P.classList.remove('camina');E.classList.add('jugando');x=0;P.style.setProperty('--t','0s');P.style.setProperty('--x','0px');
@@ -385,13 +413,13 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;tec[e.ke
   else if(e.key===' '||e.key.startsWith('Arrow')){e.preventDefault();const i=lava.z.findIndex(z=>z===lava.paso),q=new DOMPoint(...ZONAS[i]).matrixTransform($('cuerpo').getScreenCTM()),b=E.getBoundingClientRect();llevar(q.x-b.left,q.y-b.top);frotar(q.x,q.y)}return}
  if(D.open){const b=[...$('cosas').children],i=b.indexOf(document.activeElement);if(e.key==='Backspace'){e.preventDefault();return cerrarD()}
   if(!e.key.startsWith('Arrow'))return;e.preventDefault();const c=getComputedStyle($('cosas')).gridTemplateColumns.split(' ').length,d={ArrowRight:1,ArrowLeft:-1,ArrowDown:c,ArrowUp:-c}[e.key];b[i<0?0:lim(i+d,0,b.length-1)].focus();return}
- if(e.repeat)return;const n=+e.key;if(n>=1&&n<=5)accion(ACCIONES[n-1][0]);else if(e.key.toLowerCase()==='m')mimos();
- else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const b=[...$('nav').children],i=b.indexOf(document.activeElement);b[i<0?0:(i+(e.key==='ArrowRight'?1:4))%5].focus()}});
+ if(e.repeat)return;const n=+e.key;if(n>=1&&n<=ACCIONES.length)accion(ACCIONES[n-1][0]);else if(e.key.toLowerCase()==='m')mimos();
+ else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const b=[...$('nav').children],i=b.indexOf(document.activeElement);b[i<0?0:(i+(e.key==='ArrowRight'?1:b.length-1))%b.length].focus()}});
 addEventListener('keyup',e=>{if(lava&&e.key===' ')e.preventDefault();tec[e.key]=false});addEventListener('blur',()=>{for(const k in tec)tec[k]=false});
 // ---------- reloj ----------
 setInterval(()=>{if(juego)return;const d=s.duerme;avanzar();pintar();if(d&&!s.duerme){guardar();decir('¡Dormí bárbaro!')}},5000);
 setInterval(pasear,8000);
-setInterval(()=>{if(juego||ocupado||s.duerme||!s.nombre||D.open||N.open||document.hidden)return;const p=MED.map(m=>m[0]).sort((a,b)=>s[a]-s[b])[0];decir(azar(FRASES[s[p]<35?p:'bien']))},15000);
+setInterval(()=>{if(juego||ocupado||s.duerme||!s.nombre||D.open||N.open||document.hidden)return;const p=MED.map(m=>m[0]).sort((a,b)=>s[a]-s[b])[0];decir(azar(FRASES[s[p]<35?p:nado?'agua':'bien']))},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){avanzar();pintar();regalo()}});
 // ---------- nube: el mismo capibara en la PC y en el celular ----------
 function adoptar(o){if(juego||!o?.nombre)return;const r=sano(o),mismo=r.nacio===s.nacio;if(s.nombre&&(mismo?r.saved<=s.saved:r.nacio>s.nacio))return;
