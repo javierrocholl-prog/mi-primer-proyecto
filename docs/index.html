@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Mi capibara</title>
+<meta name="claude:search" content="Mascota virtual: un capibara que vive junto a una laguna. Se le pone nombre, se lo alimenta, se lo baña pasándole jabón, cepillo y agua, se lo hace dormir, se juega a atrapar naranjas y se le compran sombreros y accesorios. Dibujo ilustrado que cambia de día, atardecer y noche. Juego tipo Tamagotchi, para PC y celular.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1d3b36">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi capibara">
+<style>
+@font-face{font-family:"Baloo 2";src:url(baloo2.woff2) format("woff2");font-weight:400 800;font-display:swap}
+:root{color-scheme:light;
+--panel:#1d3b36;--panel2:#2b524a;--tinta:#fff8e7;--suave:#bdd3c6;--acento:#ff9f1c;--sobre:#3b2106;--mal:#ff7d66;
+--c1:#7fd0d6;--c2:#fdeebc;--sol:#fff6c9;--lejos:#8fbf9d;--medio:#5d9a72;--agua1:#69bdb9;--agua2:#2f8a8b;--pasto:#79a83f;--pasto2:#557f2c;--junco:#3f6a2a}
+:root[data-hora=tarde]{--c1:#6d6fae;--c2:#ffb27a;--sol:#ffe08a;--lejos:#a5707f;--medio:#6d5570;--agua1:#f0a07c;--agua2:#6b5b8c;--pasto:#70803c;--pasto2:#4b5a30;--junco:#3b4328}
+:root[data-hora=noche]{--c1:#0f1c40;--c2:#34568a;--sol:#fbf4d6;--lejos:#2c4a70;--medio:#213c5a;--agua1:#38628c;--agua2:#152c50;--pasto:#2f5648;--pasto2:#1d3c36;--junco:#142e2c}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--panel);color:var(--tinta);font:500 16px/1.35 "Baloo 2","Trebuchet MS",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
+#app{height:100%;display:flex;flex-direction:column}
+header{background:var(--panel);padding:8px max(16px,3vw) 12px;z-index:3}
+.fila{display:flex;align-items:center;gap:10px;min-height:44px}
+h1{margin:0;font-size:28px;line-height:1;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nombre{background:none;padding:6px 0;min-height:44px;text-align:left}
+#etapa{color:var(--suave);font-size:15px;margin-right:auto;white-space:nowrap}
+#monedas{display:flex;align-items:center;gap:6px;font-weight:700;font-size:19px}
+#monedas svg{width:24px;height:24px}
+.ico{width:44px;height:44px;border-radius:14px;background:var(--panel2);display:grid;place-items:center}
+.ico svg{width:24px;height:24px}
+#medidores{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2vw,28px)}
+.med span{display:flex;justify-content:space-between;font-size:15px;font-weight:600}
+.med b{font-weight:600;color:var(--suave)}
+.barra{height:10px;border-radius:9px;background:#0f2622;overflow:hidden}
+.barra i{display:block;height:100%;border-radius:9px;background:var(--col);transition:width .5s}
+.med.bajo span,.med.bajo b{color:var(--mal)}.med.bajo i{background:var(--mal)}
+#escena{flex:1;position:relative;overflow:hidden;background:var(--c1);touch-action:none}
+#fondo{position:absolute;inset:0;width:100%;height:100%}
+#mascota{position:absolute;left:50%;bottom:3%;width:min(86vw,58vh,540px);aspect-ratio:400/310;margin-left:calc(min(86vw,58vh,540px)/-2);transform:translateX(var(--x,0px));transition:transform var(--t,0s) linear;background:none;padding:0}
+#mascota>svg{width:100%;height:100%;overflow:visible;display:block}
+#mascota:focus-visible{outline-offset:-4px;border-radius:40px}
+#talla{transform-origin:200px 292px;transform:scale(var(--talla,1))}
+#lado{transform-origin:200px 0;transition:transform .25s}
+.izq #lado{transform:scaleX(-1)}
+#cuerpo{transform-origin:200px 290px;animation:respira 3.4s ease-in-out infinite}
+@keyframes respira{50%{transform:scale(1.012,.982)}}
+#cabeza{transform-origin:225px 160px;transition:transform .5s}
+#oreja{transform-origin:238px 74px;animation:oreja 5s infinite}
+@keyframes oreja{0%,90%,100%{transform:none}93%{transform:rotate(-22deg)}96%{transform:rotate(8deg)}}
+#parpado{transform-origin:278px 84px;transform:scaleY(.42);animation:pestaneo 4.6s infinite}
+@keyframes pestaneo{0%,94%,100%{transform:scaleY(.42)}97%{transform:scaleY(1)}}
+.triste #parpado{animation:none;transform:scaleY(.68)}
+.feliz #ojo,.duerme #ojo{display:none}
+#ojoFeliz,#ojoDuerme,#bocaTriste,#zzz,#bano,#bano2,#mugre{display:none}
+.feliz:not(.duerme) #ojoFeliz,.duerme #ojoDuerme,.duerme #zzz,.bano #bano,.bano #bano2,.sucio #mugre{display:inline}
+.triste:not(.feliz) #bocaTriste{display:inline}.triste:not(.feliz) #boca{display:none}
+.triste #cabeza{transform:rotate(7deg)}
+.duerme #cabeza{transform:translateY(38px) rotate(9deg)}
+.duerme #talla{transform:translateY(24px) scale(var(--talla,1))}
+.duerme .pata{transform:scaleY(.45)}
+.pata{transform-origin:0 290px;transition:transform .5s}
+.camina .pata{animation:paso .5s ease-in-out infinite alternate}
+.camina .p2{animation-delay:-.5s}
+@keyframes paso{from{transform:translateX(-9px)}to{transform:translateX(9px) translateY(-5px)}}
+.salta #cuerpo{animation:salto .55s ease-out 2}
+@keyframes salto{40%{transform:translateY(-42px) scale(.98,1.04)}85%{transform:scale(1.04,.95)}}
+.come #mandibula{animation:masca .3s ease-in-out infinite alternate}
+.come #cabeza{transform:rotate(8deg)}
+@keyframes masca{to{transform:translate(-4px,7px)}}
+#bocado{display:none}.come #bocado{display:inline}
+#zzz text{animation:zeta 3s infinite;opacity:0}#zzz text:nth-child(2){animation-delay:1s}#zzz text:nth-child(3){animation-delay:2s}
+@keyframes zeta{30%{opacity:1}100%{opacity:0;transform:translate(24px,-46px)}}
+.izq #zzz{transform:translate(400px) scaleX(-1)}
+.bano #cuerpo{animation:none;transform:translateY(32px)}.bano .pata,.bano #sombra{display:none}
+.vapor{animation:vapor 3.5s ease-out infinite;opacity:0}.vapor:nth-child(2n){animation-delay:-1.4s}.vapor:nth-child(3n){animation-delay:-2.5s}
+@keyframes vapor{35%{opacity:.6}100%{opacity:0;transform:translateY(-90px)}}
+#noche{position:absolute;inset:0;background:#0b1430;opacity:0;transition:opacity .8s;pointer-events:none}
+.sue #noche{opacity:.45}
+#estrellas,#luna{display:none}[data-hora=noche] #estrellas,[data-hora=noche] #luna{display:inline}[data-hora=noche] #soles{display:none}
+.nube{animation:nube 90s linear infinite alternate}@keyframes nube{to{transform:translateX(170px)}}[data-hora=noche] .nube{opacity:.15}
+#globo{position:absolute;left:50%;top:clamp(10px,4vh,44px);transform:translateX(-50%);width:max-content;max-width:min(88%,430px);background:#fffaf0;color:#33230f;font-size:18px;font-weight:600;line-height:1.25;text-align:center;padding:10px 20px;border-radius:22px;transition:opacity .3s;pointer-events:none}
+#globo::after{content:"";position:absolute;left:58%;bottom:-13px;border:14px solid transparent;border-top-color:#fffaf0;border-bottom:0;border-left-width:4px}
+#globo.no{opacity:0}
+.fx,.cae{position:absolute;pointer-events:none;width:38px;height:38px}
+.fx{animation:sube 1.2s ease-out forwards}@keyframes sube{to{opacity:0;transform:translate(var(--dx,0),-110px) scale(1.25)}}
+.cae{left:0;top:0;width:52px;height:52px;will-change:transform}
+#util{position:absolute;left:0;top:0;width:92px;height:92px;margin:-46px;pointer-events:none;z-index:1}
+#util svg{width:100%;height:100%;display:block}
+#util.pista svg{animation:frota .9s ease-in-out infinite alternate}#util.frota svg{animation:frota .16s linear infinite alternate}
+@keyframes frota{from{transform:translateX(-9px) rotate(-7deg)}to{transform:translateX(9px) rotate(7deg)}}
+.lavando #globo{top:68px}.lavando #mascota,.lavando{cursor:grab}.lavando #cabeza{transform:none!important}
+.lavando .ac:not([data-a=naranja]):not([data-a=pajaro]){display:none!important}
+#espuma g{transition:transform .3s}
+#avance{flex:1;max-width:220px;height:14px;border-radius:9px;background:var(--panel);padding:3px}#avance i{display:block;height:100%;width:0;border-radius:9px;background:#8fe0f0;transition:width .2s}
+#marcador{position:absolute;inset:10px 16px auto;display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;z-index:2}
+#marcador span{background:var(--panel);padding:8px 16px;border-radius:16px}
+#marcador button{margin-left:auto;background:var(--panel);min-height:44px;padding:0 18px;border-radius:16px;font-weight:700}
+.jugando #mascota{width:210px;margin-left:-105px}
+.jugando #globo{display:none}
+nav{background:var(--panel);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:10px max(10px,calc(50vw - 380px)) 12px;z-index:3}
+nav button{background:var(--panel2);border-radius:18px;min-height:68px;padding:6px 2px 4px;font-weight:700;font-size:15px;display:grid;justify-items:center;align-content:center;line-height:1.2;box-shadow:0 4px 0 #0f2622}
+nav button:active{transform:translateY(3px);box-shadow:0 1px 0 #0f2622}
+nav button[aria-pressed=true]{background:var(--acento);color:var(--sobre)}
+nav svg{width:34px;height:34px}
+@media(hover:hover){nav button:hover:not([aria-pressed=true]){background:#386859}}
+dialog{border:0;padding:0;color:var(--tinta);background:var(--panel);width:min(640px,100%);max-width:100%;max-height:80%;margin:auto auto 0;border-radius:28px 28px 0 0;overflow:auto}
+@media(min-width:700px){dialog{margin:auto;border-radius:28px}}
+dialog::backdrop{background:#0b1f1c99}
+dialog>div,dialog form{padding:18px 20px 24px}
+h2{margin:0;font-size:26px;line-height:1.1;font-weight:800;margin-right:auto}
+dialog p{margin:6px 0 14px;color:var(--suave)}
+.cosas{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:10px;margin-top:12px}
+.cosas button{background:var(--panel2);border-radius:20px;padding:10px 8px;display:grid;justify-items:center;font-weight:700;line-height:1.25}
+.cosas svg{width:76px;height:68px}
+.cosas small{font-size:14px;font-weight:600;color:var(--suave)}
+.cosas button[aria-pressed=true]{background:var(--acento);color:var(--sobre)}.cosas button[aria-pressed=true] small{color:inherit}
+.cosas button[aria-disabled=true]{opacity:.5}
+label{display:block;font-weight:600;margin-bottom:6px}
+#campo{width:100%;font-size:22px;font-weight:700;background:#fffaf0;color:#33230f;border:0;border-radius:16px;padding:10px 16px;text-transform:uppercase;user-select:text;-webkit-user-select:text}
+.pri{background:var(--acento);color:var(--sobre);font-weight:800;font-size:19px;min-height:52px;border-radius:16px;width:100%;margin-top:12px}
+.teclas{display:none}@media(pointer:fine) and (min-width:700px){.teclas{display:block;font-size:14px;margin:14px 0 0}}
+@media(max-width:420px){h1{font-size:24px}.med b{display:none}nav button{font-size:14px}}
+@media(max-height:520px){nav button{min-height:50px;grid-auto-flow:column;gap:6px;align-items:center}nav svg{width:26px;height:26px}header{padding-block:2px 6px}}
+@media(prefers-reduced-motion:reduce){#app *{animation:none!important;transition:none!important}#zzz text,.vapor{opacity:.6}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-moneda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#d97a06"/><circle cx="12" cy="11" r="10" fill="#ffc53d"/><path d="M8 13c0-4 2-6 5-6 2 0 4 2 4 4 0 3-3 5-5 5s-4-1-4-3z" fill="#d97a06"/></symbol>
+<symbol id="i-corazon" viewBox="0 0 24 24"><path d="M12 21C5 16 2 12 2 8c0-6 7-7 10-2 3-5 10-4 10 2 0 4-3 8-10 13z" fill="#ff5d73"/><path d="M5 8c0-2 1-3 3-3" stroke="#ffc2ca" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="i-naranja" viewBox="0 0 48 48"><circle cx="24" cy="27" r="18" fill="#f58a07"/><path d="M8 20a18 18 0 0 1 30-5C28 11 15 15 10 34c-3-4-4-9-2-14z" fill="#ffb13d"/><path d="M24 11c2-7 9-9 15-7-1 6-7 10-15 7z" fill="#5fa02e"/><path d="M24 13V7" stroke="#5a3a17" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-sandia" viewBox="0 0 48 48"><path d="M3 16h42a21 24 0 0 1-42 0z" fill="#2f7d3a"/><path d="M7 16h34a17 19 0 0 1-34 0z" fill="#eaf5c8"/><path d="M9 16h30a15 16 0 0 1-30 0z" fill="#ff4f5e"/><path d="M17 20v4M24 23v4M31 20v4" stroke="#33130f" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-choclo" viewBox="0 0 48 48"><path d="M24 3c9 0 11 14 9 27H15C13 17 15 3 24 3z" fill="#ffd23f"/><path d="M15 13h18M14 20h20M15 27h18M20 5v25M28 5v25" stroke="#dc9a12" stroke-width="2"/><path d="M24 46C12 43 7 31 9 18c8 5 14 14 15 28z" fill="#7fb43c"/><path d="M24 46c12-3 17-15 15-28-8 5-14 14-15 28z" fill="#5a922b"/></symbol>
+<symbol id="i-pasto" viewBox="0 0 48 48"><path d="M22 44C20 28 12 16 4 14c4 8 8 18 12 30zM26 44C24 26 26 12 24 3c-6 11-8 28-4 41z" fill="#6fae3a"/><path d="M26 44c2-16 10-28 18-30-6 8-9 18-12 30z" fill="#4c8a2a"/><rect x="13" y="33" width="22" height="7" rx="3" fill="#e4c27a"/></symbol>
+<symbol id="i-piedra" viewBox="0 0 48 48"><path d="M5 38c-2-13 7-28 20-28 12 0 20 13 18 28z" fill="#7d8590"/><path d="M9 30c2-10 8-16 16-16 3 0 6 2 7 4-9-1-15 5-23 12z" fill="#a9b2bb"/></symbol>
+<symbol id="i-pelota" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#fff3d6"/><path d="M24 4a20 20 0 0 1 17 9C30 14 22 22 20 43.600A20 20 0 0 1 7 34C14 30 21 18 24 4z" fill="#ff6b5e"/></symbol>
+<symbol id="i-bano" viewBox="0 0 48 48"><path d="M4 25h40c0 12-6 18-14 18H18C10 43 4 37 4 25z" fill="#8fd8e0"/><path d="M4 25h40v5H4z" fill="#d9f5f5"/><path d="M15 20c-4-5 4-7 0-13M24 20c-4-5 4-7 0-13M33 20c-4-5 4-7 0-13" stroke="#d9f5f5" stroke-width="3.500" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="i-luna" viewBox="0 0 48 48"><path d="M30 5a20 20 0 1 0 13 28A17 17 0 0 1 30 5z" fill="#ffe08a"/><path d="M33 13h9l-9 10h9" stroke="#fff8e7" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-tienda" viewBox="0 0 48 48"><path d="M8 20h32v23H8z" fill="#f2d9a6"/><path d="M27 27h9v16h-9z" fill="#8a5426"/><path d="M12 27h11v9H12z" fill="#7cc7cf"/><path d="M7 6h34l4 14a6 6 0 0 1-10 2 7 7 0 0 1-11 0 7 7 0 0 1-11 0 6 6 0 0 1-10-2z" fill="#ff6b5e"/><path d="M18 6h6v16a7 7 0 0 1-11 0zM30 6h6l-1 16a7 7 0 0 1-5 2z" fill="#fff3d6"/></symbol>
+<symbol id="i-jabon" viewBox="0 0 64 64"><rect x="8" y="22" width="48" height="30" rx="13" fill="#e8799b"/><rect x="8" y="18" width="48" height="29" rx="13" fill="#ffb3c8"/><rect x="18" y="25" width="28" height="14" rx="7" fill="none" stroke="#e8799b" stroke-width="3"/><circle cx="14" cy="14" r="7" fill="#eafafa"/><circle cx="27" cy="9" r="5" fill="#eafafa"/><circle cx="50" cy="14" r="6" fill="#eafafa"/></symbol>
+<symbol id="i-cepillo" viewBox="0 0 64 64"><path d="M9 34h46l-3 17-5-2-4 4-5-4-5 4-5-4-5 4-5-4-6 2z" fill="#fff3d6"/><path d="M18 37v11M27 37v12M36 37v12M45 37v11" stroke="#d9bd83" stroke-width="3" stroke-linecap="round"/><path d="M5 27c0-5 4-7 9-7 6 0 8-10 18-10s12 10 18 10c5 0 9 2 9 7 0 6-3 9-8 9H13c-5 0-8-3-8-9z" fill="#c9772e"/><path d="M12 25c8 0 10-10 20-10" stroke="#f0ac68" stroke-width="4" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="i-ducha" viewBox="0 0 64 64"><path d="M32 4v14" stroke="#7d8590" stroke-width="7" stroke-linecap="round"/><path d="M10 34c0-12 10-19 22-19s22 7 22 19z" fill="#a9b2bb"/><path d="M17 29c2-6 7-9 13-10" stroke="#e6ebef" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="7" y="32" width="50" height="7" rx="3.500" fill="#7d8590"/><path d="M15 45v6M26 45v12M38 45v6M49 45v12" stroke="#8fe0f0" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="i-gota" viewBox="0 0 24 24"><path d="M12 2c5 7 7 10 7 13a7 7 0 0 1-14 0c0-3 2-6 7-13z" fill="#8fe0f0"/><path d="M9 15c0 2 1 3 3 4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="i-brillo" viewBox="0 0 24 24"><path d="M12 1c1 7 4 10 11 11-7 1-10 4-11 11C11 16 8 13 1 12 8 11 11 8 12 1z" fill="#fff6c9"/></symbol>
+<symbol id="i-burbuja" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#d9f5f5" opacity=".8"/><circle cx="8" cy="8" r="3" fill="#fff"/></symbol>
+<!-- accesorios: coordenadas del dibujo del capibara -->
+<g id="a-naranja"><circle cx="256" cy="37" r="21" fill="#f58a07"/><path d="M238 30a21 21 0 0 1 34-9c-12-3-25 3-31 22-3-4-4-8-3-13z" fill="#ffb13d"/><path d="M256 18c3-10 13-13 21-10-2 9-11 14-21 10z" fill="#5fa02e"/></g>
+<g id="a-paja"><path d="M192 56c30-16 98-14 124 6 6 5-2 10-12 9-34-5-70-6-104-2-14 1-18-8-8-13z" fill="#d9a441"/><path d="M220 53c0-34 15-43 35-43s33 12 34 44c-22-5-46-6-69-1z" fill="#f0c668"/><path d="M220 53c0-6 0-10 1-14 22-5 45-4 67 1l1 14c-22-5-46-6-69-1z" fill="#d94f3d"/><path d="M230 30c3-9 9-14 17-15" stroke="#fbe3a0" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+<g id="a-flor"><g fill="#ff7fa5"><circle cx="248" cy="38" r="11"/><circle cx="266" cy="44" r="11"/><circle cx="263" cy="62" r="11"/><circle cx="244" cy="64" r="11"/><circle cx="235" cy="50" r="11"/></g><circle cx="251" cy="52" r="9" fill="#ffd23f"/></g>
+<g id="a-corona"><path d="M224 60l-8-42 22 18 15-28 17 27 21-18-5 44c-20-6-42-6-62-1z" fill="#ffc53d"/><path d="M224 60l-2-10c22-5 44-5 66 1l-2 10c-20-6-42-6-62-1z" fill="#d97a06"/><circle cx="253" cy="42" r="5" fill="#ff5d73"/></g>
+<g id="a-lentes"><path d="M226 80l30 0" stroke="#1d1a26" stroke-width="6"/><path d="M252 70h52c4 20-6 34-24 34s-28-12-28-34z" fill="#1d1a26"/><path d="M262 76l14 0-12 16z" fill="#6f7ba8"/><path d="M302 74c8-3 12-2 16 2" stroke="#1d1a26" stroke-width="6" fill="none"/></g>
+<g id="a-bufanda"><path d="M196 92c10 34 26 66 58 88 8 6 2 20-9 17-40-14-62-48-70-88-3-14 17-27 21-17z" fill="#e2453c"/><path d="M214 178l30 14-14 56-28-10z" fill="#c2332f"/><path d="M181 116l18-9M190 140l19-12M206 162l17-15M222 181l14-16" stroke="#fff3d6" stroke-width="6"/><path d="M208 222l27 9" stroke="#fff3d6" stroke-width="6"/></g>
+<g id="a-pajaro"><path d="M100 98l-24 12 6-18z" fill="#d9a800"/><path d="M84 88c0-20 14-32 31-32 16 0 22 11 20 23-2 15-14 25-28 25-13 0-23-5-23-16z" fill="#ffd23f"/><path d="M88 86c8-10 22-10 28-2-4 12-20 16-28 2z" fill="#a86f1d"/><path d="M104 60c8-7 24-7 31 6l-31 6z" fill="#33230f"/><path d="M102 68l33 0" stroke="#fff" stroke-width="5"/><circle cx="124" cy="75" r="3" fill="#33230f"/><path d="M134 72l16 5-16 6z" fill="#5a3a17"/><path d="M104 102v11M114 102v11" stroke="#5a3a17" stroke-width="3"/></g>
+<linearGradient id="gC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c1)"/><stop offset="1" stop-color="var(--c2)"/></linearGradient>
+<linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--agua1)"/><stop offset="1" stop-color="var(--agua2)"/></linearGradient>
+<linearGradient id="gP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08850"/><stop offset="1" stop-color="#99612f"/></linearGradient>
+<linearGradient id="gH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9935a"/><stop offset="1" stop-color="#a36a38"/></linearGradient>
+<clipPath id="kC"><path d="M52 206C48 142 86 104 150 102c38-2 72 2 98 22 26 22 30 66 14 98-14 30-60 40-112 40-62 0-94-12-98-56z"/></clipPath>
+<g id="palma"><path d="M-4 0C-2-50-3-90 0-120h6C5-80 6-40 8 0z"/><path d="M3-118c-26-22-46-14-54 4 18-8 34-6 54-4zM3-118c-10-34-32-38-46-30 20 4 34 14 46 30zM3-118c2-36 22-44 38-36-18 6-30 18-38 36zM3-118c26-20 48-10 54 8-18-10-34-10-54-8zM3-118c-18 2-32 14-34 32 10-14 20-24 34-32zM3-118c18 2 32 16 33 34-9-16-19-26-33-34z"/></g>
+</defs></svg>
+
+<div id="app">
+<header>
+ <div class="fila"><button id="nombre" title="Cambiar el nombre"><h1 id="h1">Mi capibara</h1></button><span id="etapa"></span>
+ <div id="monedas" title="Monedas"><svg aria-hidden="true"><use href="#i-moneda"/></svg><span id="plata">0</span></div>
+ <button class="ico" id="sonido" aria-label="Sonido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path id="ondas" d="M17 9c1.500 2 1.500 4 0 6M20 6c3 4 3 8 0 12"/></svg></button></div>
+ <div id="medidores"></div>
+</header>
+<main id="escena">
+ <svg id="fondo" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <rect width="1000" height="640" fill="url(#gC)"/>
+  <g id="estrellas" fill="#fff8e7"></g>
+  <g id="soles"><circle cx="640" cy="400" r="92" fill="var(--sol)" opacity=".35"/><circle cx="640" cy="400" r="58" fill="var(--sol)"/></g>
+  <g id="luna"><circle cx="630" cy="350" r="48" fill="var(--sol)"/><g fill="#d8d0ab"><circle cx="615" cy="338" r="9"/><circle cx="645" cy="366" r="13"/><circle cx="648" cy="332" r="6"/></g></g>
+  <g class="nube" fill="#fffaf0" opacity=".75"><path d="M250 400c4-28 40-34 54-14 16-22 58-14 58 14 24 0 26 24 4 24H242c-22 0-18-24 8-24z"/><path d="M730 300c2-18 28-22 38-8 12-14 40-8 40 8 18 0 18 16 2 16h-86c-14 0-12-16 6-16z"/><path d="M40 330c3-20 30-26 42-10 12-16 44-10 44 10 18 0 20 18 2 18H34c-16 0-12-18 6-18z"/></g>
+  <path d="M0 560c90-44 180-40 290-16 120 24 190-34 320-20 140 14 230 20 390-20v136H0z" fill="var(--lejos)"/>
+  <g fill="var(--medio)"><use href="#palma" x="0" y="0" transform="translate(120 590) scale(1.200)"/><use href="#palma" transform="translate(190 594) scale(.8)"/><use href="#palma" transform="translate(345 592) scale(1)"/><use href="#palma" transform="translate(745 592) scale(1.150)"/><use href="#palma" transform="translate(850 590) scale(1.500)"/><path d="M0 584c120-22 200-6 330-2 90 2 160-8 260 0 140 10 260-24 410-8v56H0z"/></g>
+  <rect y="606" width="1000" height="200" fill="url(#gA)"/>
+  <g stroke="var(--c2)" stroke-width="5" stroke-linecap="round" opacity=".55"><path d="M600 628h84M560 648h130M620 670h70M180 640h60M330 690h90M820 660h70M80 690h50M740 716h60"/></g>
+  <g fill="var(--pasto2)"><ellipse cx="300" cy="664" rx="42" ry="9"/><ellipse cx="366" cy="650" rx="24" ry="6"/><ellipse cx="790" cy="690" rx="46" ry="10"/></g>
+  <path d="M296 660c-10-8-8-16 0-20 8 4 10 12 0 20zM296 660c-16 0-20-8-20-14 10 0 18 4 20 14zM296 660c16 0 20-8 20-14-10 0-18 4-20 14z" fill="#ff9dba"/>
+  <path d="M0 742c160-40 330-22 500-14 180 8 340-22 500 4v268H0z" fill="var(--pasto)"/>
+  <path d="M0 880c220-56 460-20 620-24 160-4 270-30 380-10v154H0z" fill="var(--pasto2)" opacity=".55"/>
+  <g id="juncos" stroke="var(--junco)" stroke-linecap="round" fill="none"></g>
+  <g id="flores"></g>
+ </svg>
+ <button id="mascota" aria-label="Hacerle mimos al capibara"><svg viewBox="0 0 400 310" aria-hidden="true">
+  <g id="talla">
+  <g id="bano"><ellipse cx="205" cy="258" rx="216" ry="50" fill="#6b7480"/><ellipse cx="205" cy="256" rx="196" ry="40" fill="#8fd8e0"/></g>
+  <ellipse id="sombra" cx="190" cy="293" rx="150" ry="12" fill="#1b2f14" opacity=".32"/>
+  <g id="lado"><g id="cuerpo">
+   <g fill="#6f431f"><path class="pata p2" d="M112 230h34v52c6 2 9 6 8 11h-42z"/><path class="pata" d="M222 230h32v52c6 2 9 6 8 11h-40z"/></g>
+   <path d="M52 206C48 142 86 104 150 102c38-2 72 2 98 22 26 22 30 66 14 98-14 30-60 40-112 40-62 0-94-12-98-56z" fill="url(#gP)"/>
+   <g clip-path="url(#kC)"><path d="M40 214c60 34 150 28 232-20v80H40z" fill="#7d4c24" opacity=".55"/><path d="M66 158c14-30 44-46 86-47" stroke="#e0b07a" stroke-width="9" fill="none" stroke-linecap="round" opacity=".75"/>
+   <g stroke="#7d4c24" stroke-width="4" stroke-linecap="round" opacity=".6"><path d="M96 160l-6 12M124 146l-5 12M112 190l-6 12M150 172l-5 12M174 144l-4 12M84 200l-5 11M182 194l-4 12"/></g></g>
+   <g fill="#8a5528"><path class="pata" d="M70 216c20-12 48-6 56 14l-8 52c7 2 10 6 9 11H78l2-40c-10-10-14-24-10-37z"/><path class="pata p2" d="M192 222h38l-3 60c7 2 10 6 9 11h-44z"/></g>
+   <g stroke="#4a2a12" stroke-width="3" stroke-linecap="round" class="pata"><path d="M108 292v-6M118 292v-6M218 292v-6M227 292v-6"/></g>
+   <g id="mugre" fill="#5d4a2c" opacity=".8"><path d="M96 176c12-10 32-4 30 8-2 14-20 10-26 18-8-6-12-18-4-26zM160 206c12-6 26 0 24 10-4 10-22 10-28 4-4-4-2-10 4-14zM196 134c8-4 16 0 14 8-4 6-14 6-18 0 0-4 0-6 4-8z"/></g>
+   <use href="#a-pajaro" class="ac" data-a="pajaro"/>
+   <g id="cabeza">
+    <path d="M206 84c-10 30-18 70 10 98 14 12 40 8 48-8z" fill="#b57c46"/>
+    <use href="#a-bufanda" class="ac" data-a="bufanda"/>
+    <g id="mandibula"><path d="M252 140c30 12 70 14 98 6-2 22-16 32-40 32-30 2-60-6-66-24z" fill="#7d4c24"/></g>
+    <path d="M206 98c2-30 24-46 54-44 24 1 46 8 70 12 26 5 40 22 40 46 0 26-10 42-34 44-30 4-56 4-80 8-30 2-54-24-50-66z" fill="url(#gH)"/>
+    <path d="M326 65c28 4 44 20 44 47 0 26-10 42-34 44-12 0-16-12-16-28 0-22-6-44 6-63z" fill="#7b4a26"/>
+    <path d="M216 86c6-16 22-24 42-23 18 1 34 6 50 9" stroke="#e8bd8a" stroke-width="7" fill="none" stroke-linecap="round" opacity=".8"/>
+    <ellipse cx="357" cy="92" rx="5" ry="8" transform="rotate(-24 357 92)" fill="#2e190b"/><ellipse cx="337" cy="86" rx="4" ry="6" transform="rotate(-24 337 86)" fill="#2e190b"/>
+    <path id="boca" d="M366 134c-22 14-54 12-74-2" stroke="#3b200e" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path id="bocaTriste" d="M362 146c-20-12-44-10-62 2" stroke="#3b200e" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="272" cy="122" rx="15" ry="9" fill="#ff8a6b" opacity=".5"/>
+    <g id="ojo"><circle cx="279" cy="94" r="11" fill="#22120a"/><circle cx="283" cy="94" r="3.500" fill="#fff"/><path id="parpado" d="M265 82h28v24h-28z" fill="#b98049"/></g>
+    <path id="ojoFeliz" d="M266 98c4-11 20-11 25 0" stroke="#22120a" stroke-width="5.500" fill="none" stroke-linecap="round"/>
+    <path id="ojoDuerme" d="M266 94c4 9 20 9 25 0" stroke="#22120a" stroke-width="5.500" fill="none" stroke-linecap="round"/>
+    <g id="oreja"><path d="M222 76c-10-18-6-36 8-38 16-2 24 14 20 32-6 10-20 14-28 6z" fill="#8a5528"/><path d="M228 70c-6-12-4-22 4-23 9 0 12 10 9 20-4 6-9 7-13 3z" fill="#d99a78"/></g>
+    <use href="#a-lentes" class="ac" data-a="lentes"/>
+    <use href="#a-naranja" class="ac" data-a="naranja"/><use href="#a-paja" class="ac" data-a="paja"/><use href="#a-flor" class="ac" data-a="flor"/><use href="#a-corona" class="ac" data-a="corona"/>
+    <svg id="bocado" x="340" y="118" width="58" height="58"><use id="comida" href="#i-pasto"/></svg>
+   </g>
+   <g id="espuma"></g>
+  </g>
+  <g id="zzz" fill="#fff8e7" font-weight="800" font-family="'Baloo 2',sans-serif"><text x="330" y="66" font-size="28">z</text><text x="350" y="50" font-size="38">z</text><text x="370" y="36" font-size="30">z</text></g></g>
+  <g class="bs" id="bano2"></g>
+  </g></svg></button>
+ <div id="util" hidden aria-hidden="true"><svg><use id="utilUso" href="#i-jabon"/></svg></div>
+ <div id="noche"></div>
+ <div id="globo" role="status" class="no"></div>
+ <div id="marcador" hidden><span id="tiempo">30</span><span id="puntos">0</span><div id="avance" hidden><i></i></div><button id="salir">Terminar</button></div>
+</main>
+<nav id="nav" aria-label="Acciones"></nav>
+</div>
+
+<dialog id="dNombre" aria-labelledby="tN"><form id="fN"><h2 id="tN">¿Cómo se llama?</h2><p>Es tuyo desde hoy. Le gusta comer, bañarse y no hacer nada.</p><label for="campo">Nombre</label><input id="campo" maxlength="14" autocomplete="off" autocapitalize="characters" enterkeyhint="done" placeholder="CARPINCHO"><button class="pri">Listo</button></form></dialog>
+<dialog id="dCosas" aria-labelledby="tC"><div><div class="fila"><h2 id="tC"></h2><button class="ico" id="cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p id="pC"></p><div class="cosas" id="cosas"></div><p class="teclas">Flechas para moverte, Enter para elegir, Escape para cerrar.</p></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i),R=document.documentElement,E=$('escena'),P=$('mascota'),azar=a=>a[Math.random()*a.length|0],
+ lim=(v,a=0,b=100)=>Math.min(b,Math.max(a,v)),CLAVE='capibara-v1',svg=i=>`<svg aria-hidden="true"><use href="#${i}"/></svg>`,
+ quieto=matchMedia('(prefers-reduced-motion:reduce)').matches,PC=matchMedia('(pointer:fine)').matches;
+// ---------- datos del juego (para agregar comidas o accesorios, sumalos acá) ----------
+const MED=[['comida','Comida','#ffb13d'],['diversion','Diversión','#ff7fa5'],['energia','Energía','#ffe066'],['limpieza','Limpieza','#7fd8e0']];
+const BAJA={comida:8,diversion:9,energia:6,limpieza:5};           // puntos por hora
+const COMIDAS=[{id:'pasto',n:'Pasto',p:0,c:18,d:0},{id:'naranja',n:'Naranja',p:3,c:25,d:6},{id:'choclo',n:'Choclo',p:5,c:40,d:5},{id:'sandia',n:'Sandía',p:8,c:55,d:15}];
+const ACC=[{id:'naranja',n:'Naranja',p:15,z:'cabeza',v:'228 4 56 60'},{id:'flor',n:'Flor',p:20,z:'cabeza',v:'218 22 66 60'},{id:'bufanda',n:'Bufanda',p:35,z:'cuello',v:'164 78 100 176'},{id:'paja',n:'Sombrero',p:40,z:'cabeza',v:'180 2 144 78'},{id:'lentes',n:'Anteojos',p:50,z:'cara',v:'220 56 104 60'},{id:'pajaro',n:'Benteveo',p:80,z:'lomo',v:'70 50 86 68'},{id:'corona',n:'Corona',p:150,z:'cabeza',v:'208 2 92 66'}];
+const ACCIONES=[['comer','Comer','i-sandia'],['jugar','Jugar','i-pelota'],['banar','Bañar','i-bano'],['dormir','Dormir','i-luna'],['tienda','Tienda','i-tienda']];
+const FRASES={comida:['Me hace ruido la panza.','¿Hay pastito?','Una sandía vendría bien.'],diversion:['Me aburro un poco.','¿Jugamos a las naranjas?'],energia:['Se me cierran los ojos.','Necesito una siesta.'],limpieza:['Tengo barro hasta en las orejas.','¿Me preparás el baño?'],
+ bien:['Qué lindo está el pastito.','Todo tranquilo por acá.','Los pájaros son mis amigos.','No hay apuro.','Me gusta estar con vos.','Miro la laguna y se me pasa todo.','¿Mimos?']};
+// ---------- estado ----------
+const nuevo=()=>({nombre:'',nacio:Date.now(),t:Date.now(),saved:0,comida:70,diversion:65,energia:85,limpieza:75,duerme:false,xp:0,plata:20,tiene:[],puesto:{},dia:'',record:0});
+const sano=o=>{const n=nuevo();if(!o||typeof o!=='object')return n;for(const k in n)if(typeof o[k]===typeof n[k]&&(typeof n[k]!=='number'||isFinite(o[k])))n[k]=o[k];
+ n.nombre=n.nombre.slice(0,14);n.tiene=(Array.isArray(n.tiene)?n.tiene:[]).filter(x=>ACC.some(a=>a.id===x));n.puesto={...(n.puesto||{})};for(const m of MED)n[m[0]]=lim(n[m[0]]);return n};
+let s=nuevo(),mudo=false,juego=null,ocupado=false,nube=null,tn=0;
+try{s=sano(JSON.parse(localStorage.getItem(CLAVE)));mudo=localStorage.getItem(CLAVE+'-mudo')==='1'}catch{}
+// El tiempo pasa aunque el juego esté cerrado: se calcula por la hora guardada.
+function avanzar(){const a=Date.now();let h=(a-s.t)/36e5;s.t=a;if(!(h>0))return;h=Math.min(h,240);
+ const baja=(h,f)=>{for(const k in BAJA)if(k!=='energia'||f===1)s[k]=lim(s[k]-BAJA[k]*h*f)};
+ if(s.duerme){const falta=(100-s.energia)/25,d=Math.min(h,falta);s.energia=lim(s.energia+d*25);baja(d,.4);h-=d;if(s.energia>=99.9){s.duerme=false}}
+ if(h>0&&!s.duerme)baja(h,1)}
+const nivel=()=>Math.floor(Math.sqrt(s.xp/15))+1,etapa=()=>nivel()<4?'Cría':nivel()<8?'Joven':'Adulto';
+function guardar(){if(!s.nombre)return;s.saved=Date.now();try{localStorage.setItem(CLAVE,JSON.stringify(s))}catch{}
+ clearTimeout(tn);if(nube)tn=setTimeout(subir,1200)}
+let subiendo=false,otra=false;
+async function subir(){if(!nube||!s.nombre)return;if(subiendo){otra=true;return}subiendo=true;try{await nube.set({...s,puesto:{...s.puesto},tiene:[...s.tiene]})}catch(e){console.warn('No se pudo guardar en la nube',e)}subiendo=false;if(otra){otra=false;subir()}}
+// ---------- sonido ----------
+let ac;function nota(...ns){if(mudo)return;try{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume?.().catch(()=>{});ns.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.1;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.14,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22)})}catch{}}
+// ---------- pantalla ----------
+$('medidores').innerHTML=MED.map(([k,n,c])=>`<div class="med" id="m-${k}" style="--col:${c}"><span>${n}<b></b></span><div class="barra" role="meter" aria-label="${n}" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>`).join('');
+$('nav').innerHTML=ACCIONES.map(([k,n,i],x)=>`<button id="b-${k}" title="Tecla ${x+1}">${svg(i)}<span>${n}</span></button>`).join('');
+$('estrellas').innerHTML=Array.from({length:60},(_,i)=>`<circle cx="${i*173%1000}" cy="${i*97%500}" r="${1.5+i%3}" opacity="${.4+i%4*.18}"/>`).join('');
+$('juncos').innerHTML=[20,60,110,265,290,712,738,890,935,975].map((x,i)=>{const a=170+i*37%80,y=790+i*13%30;return`<path stroke-width="7" d="M${x} ${y}q${i%2?9:-9} ${-a/2} ${i%2?4:-4} ${-a}M${x+14} ${y}q14 -50 30 -${a*.6}M${x-8} ${y}q-14 -40 -26 -${a*.5}"/><path stroke="#7a4a25" stroke-width="15" d="M${x+(i%2?4:-4)} ${y-a}v34"/>`}).join('');
+$('flores').innerHTML=[[60,850],[180,930],[290,800],[345,955],[655,960],[715,815],[830,900],[930,840],[470,775],[575,780]].map(([x,y],i)=>`<g transform="translate(${x} ${y})" fill="${i%2?'#ffe066':'#fff3e0'}"><circle cx="-7" r="6"/><circle cx="7" r="6"/><circle cy="-7" r="6"/><circle cy="7" r="6"/><circle r="5" fill="#f58a07"/></g>`).join('');
+$('bano2').innerHTML=`<path d="M9 252c40 16 100 26 196 26s156-10 196-26c4 34-80 52-196 52S5 286 9 252z" fill="#5cbcc8"/><path d="M30 262c50 14 110 18 175 18s125-4 175-18" stroke="#d9f5f5" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>`+[[4,268,30],[52,286,32],[108,297,30],[168,302,34],[232,302,32],[292,297,34],[348,286,32],[398,268,30]].map(([x,y,r],i)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.6}" fill="${i%2?'#7d8590':'#939ca6'}"/><path d="M${x-r*.6} ${y-5}q${r*.5} -11 ${r} -5" stroke="#c3cbd2" stroke-width="4" fill="none" stroke-linecap="round"/>`).join('')+[70,130,200,300,350].map(x=>`<ellipse class="vapor" cx="${x}" cy="225" rx="24" ry="13" fill="#fff"/>`).join('');
+// En pantallas anchas se baja el encuadre para que se vean el sol y las palmeras.
+const roF=new ResizeObserver(()=>{const v=1000*E.clientHeight/Math.max(1,E.clientWidth),ancho=v<590,y=ancho?Math.max(410,890-v):0;$('fondo').setAttribute('viewBox',ancho?`0 ${y} 1000 ${v}`:'0 0 1000 1000');for(const i of ['soles','luna'])$(i).setAttribute('transform',ancho?`translate(20 ${i==='luna'?130:85})`:'')});roF.observe(E);
+function pintar(){
+ for(const [k] of MED){const e=$('m-'+k),v=Math.round(s[k]);e.classList.toggle('bajo',v<25);e.querySelector('i').style.width=v+'%';e.querySelector('b').textContent=v;e.querySelector('.barra').setAttribute('aria-valuenow',v)}
+ $('h1').textContent=s.nombre||'Mi capibara';$('etapa').textContent=`${etapa()}, nivel ${nivel()}`;$('plata').textContent=s.plata;
+ P.style.setProperty('--talla',juego?1:etapa()==='Cría'?.74:etapa()==='Joven'?.88:1);
+ P.classList.toggle('duerme',s.duerme);E.classList.toggle('sue',s.duerme);
+ P.classList.toggle('sucio',s.limpieza<35);P.classList.toggle('triste',!s.duerme&&MED.some(m=>s[m[0]]<20));
+ document.querySelectorAll('.ac').forEach(e=>{const a=ACC.find(a=>a.id===e.dataset.a);e.style.display=s.puesto[a.z]===a.id?'':'none'});
+ const d=$('b-dormir');d.setAttribute('aria-pressed',s.duerme);d.lastChild.textContent=s.duerme?'Despertar':'Dormir';
+ $('ondas').style.display=mudo?'none':'';$('sonido').setAttribute('aria-pressed',!mudo);
+ const h=new Date().getHours();R.dataset.hora=h>=20||h<6?'noche':h>=18||h<8?'tarde':'dia'}
+let tg;function decir(t,ms=3800){const g=$('globo');g.textContent=t;g.classList.remove('no');clearTimeout(tg);tg=setTimeout(()=>g.classList.add('no'),ms)}
+function clase(c,ms){P.classList.remove(c);void P.offsetWidth;P.classList.add(c);return new Promise(r=>setTimeout(()=>{P.classList.remove(c);r()},ms))}
+function chispas(ico,n=5){const a=P.getBoundingClientRect(),b=E.getBoundingClientRect();for(let i=0;i<n;i++){const d=document.createElement('div');d.className='fx';d.innerHTML=`<svg width="38" height="38"><use href="#${ico}"/></svg>`;d.style.left=a.left-b.left+a.width*(.25+Math.random()*.5)+'px';d.style.top=a.top-b.top+a.height*(.1+Math.random()*.4)+'px';d.style.setProperty('--dx',(Math.random()*80-40)+'px');d.style.animationDelay=i*.09+'s';E.append(d);setTimeout(()=>d.remove(),1200+i*90)}}
+function sumar(o){avanzar();const antes=nivel(),e=etapa();for(const k in o)if(k==='xp'||k==='plata')s[k]+=o[k];else s[k]=lim(s[k]+o[k]);
+ if(nivel()>antes){const pr=5+nivel()*2;s.plata+=pr;setTimeout(()=>{decir(etapa()!==e?`¡Crecí! Ahora soy ${etapa().toLowerCase()}. +${pr} monedas`:`¡Nivel ${nivel()}! +${pr} monedas`);nota(523,659,784,1046);chispas('i-moneda',7)},1500)}
+ guardar();pintar()}
+// ---------- acciones ----------
+let tm=0;function mimos(){if(juego||ocupado||!s.nombre)return;if(s.duerme){decir('Zzz… mmm…');return}
+ chispas('i-corazon',3);nota(660,880);clase('feliz',1400);const a=Date.now();if(a-tm>8000){tm=a;sumar({diversion:3,xp:1});decir(azar(['Ahí, justo ahí.','Qué lindo.','Más, más.','Rascame la oreja.']),2200)}}
+async function comer(c){if(s.comida>96){cerrarD();decir('Estoy que reviento. Más tarde.');return}
+ if(s.plata<c.p){$('pC').textContent=`Te faltan ${c.p-s.plata} monedas. Se ganan jugando.`;nota(200);return}
+ cerrarD();ocupado=true;$('comida').setAttribute('href','#i-'+c.id);sumar({plata:-c.p,comida:c.c,diversion:c.d,limpieza:-3,xp:4});
+ for(let i=0;i<4;i++)setTimeout(()=>nota(180+i%2*40),i*450);await clase('come',2000);ocupado=false;clase('feliz',1200);decir(c.id==='pasto'?'Un clásico.':azar(['¡Qué rico!','Esto es vida.','Ñam.']))}
+// Baño a mano: jabón, cepillo y enjuague. Cada zona del cuerpo pasa por los tres pasos.
+const PASOS=[{n:'Jabón',i:'jabon',t:'Pasame el jabón por todos lados.',f:'i-burbuja'},{n:'Cepillo',i:'cepillo',t:'¡Ahora el cepillo! Fuerte, que me gusta.',f:'i-burbuja'},{n:'Enjuague',i:'ducha',t:'Falta sacarme la espuma.',f:'i-gota'}];
+const ZONAS=[[82,172],[112,136],[152,122],[194,130],[78,214],[126,178],[168,166],[208,172],[112,218],[160,208],[204,214],[238,122],[262,60],[312,76]];
+$('espuma').innerHTML=ZONAS.map(([x,y])=>`<g style="transform:translate(${x}px,${y}px) scale(0)"><circle cx="-14" cy="5" r="15" fill="#d5eef2"/><circle cx="13" cy="7" r="16" fill="#d5eef2"/><circle cx="-12" cy="1" r="14" fill="#fff"/><circle cx="12" cy="2" r="15" fill="#fff"/><circle cy="-8" r="16" fill="#fff"/><circle cx="-5" cy="-12" r="4" fill="#d5eef2"/></g>`).join('');
+const zona=(i,e)=>{$('espuma').children[i].style.transform=`translate(${ZONAS[i][0]}px,${ZONAS[i][1]}px) scale(${[0,.8,1.2,0][e]})`};
+let lava=null,tf=0,soltar=false;addEventListener('pointerdown',()=>{soltar=false},true);
+function banar(){if(s.limpieza>95){decir('Ya estoy brillante.');return}
+ ocupado=true;clearTimeout(pasear.t);P.classList.remove('camina','izq');mover(0,0);P.classList.remove('izq');P.classList.add('bano');E.classList.add('lavando');
+ lava={paso:0,z:ZONAS.map(()=>0),son:0};$('mugre').style.display=s.limpieza<80?'inline':'none';$('marcador').hidden=false;$('puntos').hidden=true;$('avance').hidden=false;$('util').hidden=false;$('salir').focus({preventScroll:true});nota(392,494,587);
+ const a=P.getBoundingClientRect(),b=E.getBoundingClientRect();llevar(a.left-b.left+a.width*.45,a.top-b.top+a.height*.5);verPaso()}
+function llevar(x,y){$('util').style.transform=`translate(${x}px,${y}px)`}
+function verPaso(){const p=PASOS[lava.paso];$('utilUso').setAttribute('href','#i-'+p.i);$('util').className='pista';decir(p.t+(PC&&!lava.paso?' Con el mouse apretado o la barra espaciadora.':''),6000);verAvance()}
+function verAvance(){$('tiempo').textContent=PASOS[lava.paso].n;const n=lava.z.filter(z=>z>lava.paso).length/ZONAS.length;$('avance').firstChild.style.width=n*100+'%';$('mugre').style.opacity=lava.paso===1?.8*(1-n):lava.paso?0:.8}
+function gota(x,y,f){const d=document.createElement('div');d.className='fx';d.innerHTML=`<svg width="30" height="30"><use href="#${f}"/></svg>`;d.style.left=x-15+'px';d.style.top=y-15+'px';d.style.setProperty('--dx',(Math.random()*90-45)+'px');if(f==='i-gota')d.style.animationDirection='reverse';E.append(d);setTimeout(()=>d.remove(),1150)}
+function frotar(cx,cy){ // coordenadas de pantalla
+ const l=lava,m=$('cuerpo').getScreenCTM().inverse(),q=new DOMPoint(cx,cy).matrixTransform(m),b=E.getBoundingClientRect();let hubo=0;
+ ZONAS.forEach(([x,y],i)=>{if(l.z[i]===l.paso&&Math.hypot(x-q.x,y-q.y)<36){l.z[i]++;zona(i,l.z[i]);hubo=1}});
+ $('util').className='frota';clearTimeout(tf);tf=setTimeout(()=>{$('util').className=''},220);
+ if(!hubo)return;gota(cx-b.left,cy-b.top,PASOS[l.paso].f);nota([330,262,587][l.paso]+Math.random()*60);P.classList.add('feliz');verAvance();
+ if(l.z.every(z=>z>l.paso)){if(l.paso===2)return finBano();l.paso++;nota(523,659);verPaso()}}
+function finBano(){const l=lava;if(!l)return;lava=null;soltar=true;clearTimeout(tf);const hecho=l.z.reduce((a,b)=>a+b,0)/(ZONAS.length*3),todo=hecho===1;
+ ZONAS.forEach((_,i)=>zona(i,0));$('util').hidden=$('marcador').hidden=$('avance').hidden=true;$('puntos').hidden=false;$('mugre').style.display=$('mugre').style.opacity='';
+ E.classList.remove('lavando');P.classList.remove('bano','feliz');ocupado=false;$('b-banar').focus({preventScroll:true});
+ if(!hecho){decir('Bueno, otro día.');pintar();return}
+ sumar({limpieza:(100-s.limpieza)*hecho,diversion:10*hecho,xp:Math.round(8*hecho)});
+ if(todo){clase('feliz',1600);clase('salta',1100);chispas('i-brillo',8);nota(523,659,784,1046);decir(azar(['¡Como nuevo!','Quedé hecho una seda.','Brillo más que la laguna.']))}else decir('Quedé lavado a medias.')}
+function dormir(){avanzar();if(!s.duerme&&s.energia>92){decir('No tengo nada de sueño.');return}
+ s.duerme=!s.duerme;centrar();if(s.duerme){nota(523,440,349);decir('Buenas noches…');sumar({xp:2})}else{nota(349,440,523);guardar();pintar();decir(s.energia>60?'¡Buen día!':'Cinco minutitos más…')}}
+function accion(k){if(lava){decir(PASOS[lava.paso].t);return}if(ocupado||juego||!s.nombre)return;avanzar();pintar();if(k==='dormir')return dormir();if(k==='tienda')return tienda();
+ if(s.duerme){decir('Está durmiendo. Tocá Despertar primero.');return}
+ if(k==='comer')return menuComer();if(k==='banar')return banar();if(s.energia<15){decir('Estoy sin pilas. Mejor una siesta.');return}jugar()}
+ACCIONES.forEach(([k])=>$('b-'+k).onclick=()=>accion(k));P.onclick=()=>{if(!soltar)mimos();soltar=false};
+// ---------- ventanas ----------
+const D=$('dCosas'),N=$('dNombre');function cerrarD(){if(D.open)D.close()}
+function abrirD(t,p,h,f){$('tC').textContent=t;$('pC').textContent=p;$('cosas').innerHTML=h;$('cosas').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>f(i));if(!D.open)D.showModal();if(PC)$('cosas').querySelector('button').focus()}
+const pesos=p=>p?`${p} monedas`:'Gratis';
+function menuComer(){abrirD('¿Qué le das?',`Tenés ${s.plata} monedas.`,COMIDAS.map(c=>`<button aria-disabled="${s.plata<c.p}"><svg aria-hidden="true"><use href="#i-${c.id}"/></svg>${c.n}<small>${pesos(c.p)}</small></button>`).join(''),i=>comer(COMIDAS[i]))}
+function tienda(foco){abrirD('Tienda',`Tenés ${s.plata} monedas. Tocá lo que ya es tuyo para ponerlo o sacarlo.`,ACC.map(a=>{const t=s.tiene.includes(a.id),p=s.puesto[a.z]===a.id;return`<button aria-pressed="${p}" aria-disabled="${!t&&s.plata<a.p}"><svg viewBox="${a.v}" aria-hidden="true"><use href="#a-${a.id}"/></svg>${a.n}<small>${p?'Puesto':t?'Guardado':pesos(a.p)}</small></button>`}).join(''),i=>{const a=ACC[i];
+ if(!s.tiene.includes(a.id)){if(s.plata<a.p){$('pC').textContent=`Te faltan ${a.p-s.plata} monedas para eso. Se ganan jugando.`;nota(200);return}
+  s.tiene.push(a.id);s.puesto[a.z]=a.id;nota(659,784,988);sumar({plata:-a.p,xp:5,diversion:10});decir(a.id==='pajaro'?'¡Un amigo!':'¿Cómo me queda?')}
+ else{if(s.puesto[a.z]===a.id)delete s.puesto[a.z];else s.puesto[a.z]=a.id;nota(587);guardar();pintar()}tienda(i)});
+ if(foco!=null)$('cosas').children[foco].focus()}
+$('cerrar').onclick=cerrarD;D.onclick=e=>{if(e.target===D)cerrarD()};
+function pedirNombre(){$('tN').textContent=s.nombre?'Cambiar el nombre':'¿Cómo se llama?';$('fN').querySelector('p').hidden=!!s.nombre;$('campo').value=s.nombre;if(!N.open)N.showModal();if(!PC)document.activeElement.blur()}
+N.oncancel=e=>{if(!s.nombre)e.preventDefault()};
+$('campo').oninput=e=>{const c=e.target,p=c.selectionStart;if(e.isComposing)return;c.value=c.value.toUpperCase();c.setSelectionRange(p,p)};
+$('fN').onsubmit=e=>{e.preventDefault();const era=s.nombre;s.nombre=$('campo').value.trim().toUpperCase()||era||'CARPINCHO';if(!era)s.t=s.nacio=Date.now();N.close();guardar();pintar();nota(523,659,784);clase('salta',1100);decir(era?`Ahora soy ${s.nombre}.`:`¡Hola! Soy ${s.nombre}. Tocame para hacerme mimos.`,5000);regalo()};
+$('nombre').onclick=()=>{if(!juego)pedirNombre()};
+$('sonido').onclick=()=>{mudo=!mudo;try{localStorage.setItem(CLAVE+'-mudo',mudo?'1':'0')}catch{}pintar();nota(660)};
+function regalo(){const d=new Date(),k=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;if(!s.nombre||s.dia===k)return;const primera=!s.dia;s.dia=k;s.plata+=10;guardar();pintar();if(!primera)setTimeout(()=>{decir('¡Volviste! Te junté 10 monedas.');chispas('i-moneda',5)},900)}
+// ---------- pasear ----------
+let x=0;function mover(nx,seg){P.classList.toggle('izq',nx<x);x=nx;P.style.setProperty('--t',seg+'s');P.style.setProperty('--x',x+'px')}
+function centrar(){P.classList.remove('camina');mover(0,.4);P.classList.remove('izq')}
+function pasear(){if(juego||ocupado||s.duerme||quieto||!s.nombre||document.hidden||D.open||N.open)return;const m=Math.max(0,(E.clientWidth-P.clientWidth*.9)/2);if(m<12)return;const nx=(Math.random()*2-1)*Math.min(m,420),seg=Math.abs(nx-x)/60;if(seg<.4)return;mover(nx,seg);P.classList.add('camina');clearTimeout(pasear.t);pasear.t=setTimeout(()=>P.classList.remove('camina'),seg*1000)}
+// ---------- juego: atrapar naranjas ----------
+const tec={};
+function jugar(){clearTimeout(pasear.t);P.classList.remove('camina');E.classList.add('jugando');x=0;P.style.setProperty('--t','0s');P.style.setProperty('--x','0px');
+ juego={fin:30,pts:0,px:0,meta:0,sig:.3,cosas:[],u:performance.now(),golpe:0};$('marcador').hidden=false;pintar();$('salir').focus({preventScroll:true});nota(523,659);requestAnimationFrame(cuadro)}
+function cuadro(t){const j=juego;if(!j)return;const dt=Math.min(.05,Math.max(0,(t-j.u)/1000));j.u=t;j.fin-=dt;j.golpe-=dt;
+ const W=E.clientWidth,H=E.clientHeight,m=W/2-60;const dir=(tec.ArrowRight?1:0)-(tec.ArrowLeft?1:0);if(dir)j.meta=lim(j.px+dir*70,-m,m);
+ const v=(j.golpe>0?160:680)*dt,df=lim(j.meta-j.px,-v,v);if(Math.abs(df)>.5)P.classList.toggle('izq',df<0);P.classList.toggle('camina',Math.abs(df)>.5);j.px+=df;P.style.setProperty('--x',j.px+'px');
+ j.sig-=dt;if(j.sig<=0&&j.fin>1.2){j.sig=.42+j.fin*.012;const r=Math.random(),k=r<.2?'piedra':r<.3?'sandia':'naranja',el=document.createElement('div');el.className='cae';el.innerHTML=`<svg width="52" height="52"><use href="#i-${k}"/></svg>`;E.append(el);j.cosas.push({k,el,x:30+Math.random()*(W-60),y:-50,v:H*(.36+Math.random()*.16+(30-j.fin)*.008),g:0})}
+ const ty=H-150;j.cosas=j.cosas.filter(c=>{c.y+=c.v*dt;c.g+=dt*120;c.el.style.transform=`translate(${c.x-26}px,${c.y-26}px) rotate(${c.g}deg)`;
+  if(c.y>ty&&c.y<H-30&&Math.abs(c.x-(W/2+j.px))<82){if(c.k==='piedra'){j.pts=Math.max(0,j.pts-2);j.golpe=.8;nota(160,120)}else{j.pts+=c.k==='sandia'?3:1;nota(c.k==='sandia'?988:784)}c.el.remove();return false}
+  if(c.y>H+40){c.el.remove();return false}return true});
+ $('tiempo').textContent=Math.max(0,Math.ceil(j.fin))+' s';$('puntos').textContent=j.pts+(j.pts===1?' punto':' puntos');if(j.fin<=0)return terminar();requestAnimationFrame(cuadro)}
+function terminar(){const j=juego;if(!j)return;juego=null;j.cosas.forEach(c=>c.el.remove());$('marcador').hidden=true;E.classList.remove('jugando');P.classList.remove('camina','izq');x=0;P.style.setProperty('--x','0px');
+ const parte=lim((30-j.fin)/30,0,1),gana=Math.round(j.pts*.6),rec=j.pts>s.record;if(rec)s.record=j.pts;sumar({plata:gana,diversion:35*parte,energia:-12*parte,comida:-5*parte,limpieza:-10*parte,xp:Math.round(8*parte)});
+ clase('salta',1100);chispas('i-moneda',Math.min(8,gana));nota(523,659,784);decir(`${rec?'¡Récord! ':''}${j.pts} puntos: ganaste ${gana} monedas.${rec?'':' Tu récord es '+s.record+'.'}`,5500);$('b-jugar').focus({preventScroll:true})}
+$('salir').onclick=()=>lava?finBano():terminar();
+const lavar=e=>{if(!lava||e.target.closest('#marcador'))return;const r=E.getBoundingClientRect();llevar(e.clientX-r.left,e.clientY-r.top);if(e.buttons)for(const c of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){if(!lava)break;frotar(c.clientX,c.clientY)}};
+E.addEventListener('pointerdown',lavar);E.addEventListener('pointermove',lavar);
+const dedo=e=>{if(juego&&!e.target.closest('#marcador')){const r=E.getBoundingClientRect(),m=r.width/2-60;juego.meta=lim(e.clientX-r.left-r.width/2,-m,m)}};
+E.addEventListener('pointerdown',dedo);E.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)dedo(e)});
+// ---------- teclado ----------
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;tec[e.key]=true;
+ if(juego){if(e.key==='Escape'||e.key==='Backspace'){e.preventDefault();terminar()}else if(e.key.startsWith('Arrow'))e.preventDefault();return}
+ if(N.open)return;
+ if(lava){if(e.key==='Escape'||e.key==='Backspace'){e.preventDefault();finBano()}
+  else if(e.key===' '||e.key.startsWith('Arrow')){e.preventDefault();const i=lava.z.findIndex(z=>z===lava.paso),q=new DOMPoint(...ZONAS[i]).matrixTransform($('cuerpo').getScreenCTM()),b=E.getBoundingClientRect();llevar(q.x-b.left,q.y-b.top);frotar(q.x,q.y)}return}
+ if(D.open){const b=[...$('cosas').children],i=b.indexOf(document.activeElement);if(e.key==='Backspace'){e.preventDefault();return cerrarD()}
+  if(!e.key.startsWith('Arrow'))return;e.preventDefault();const c=getComputedStyle($('cosas')).gridTemplateColumns.split(' ').length,d={ArrowRight:1,ArrowLeft:-1,ArrowDown:c,ArrowUp:-c}[e.key];b[i<0?0:lim(i+d,0,b.length-1)].focus();return}
+ if(e.repeat)return;const n=+e.key;if(n>=1&&n<=5)accion(ACCIONES[n-1][0]);else if(e.key.toLowerCase()==='m')mimos();
+ else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const b=[...$('nav').children],i=b.indexOf(document.activeElement);b[i<0?0:(i+(e.key==='ArrowRight'?1:4))%5].focus()}});
+addEventListener('keyup',e=>{if(lava&&e.key===' ')e.preventDefault();tec[e.key]=false});addEventListener('blur',()=>{for(const k in tec)tec[k]=false});
+// ---------- reloj ----------
+setInterval(()=>{if(juego)return;const d=s.duerme;avanzar();pintar();if(d&&!s.duerme){guardar();decir('¡Dormí bárbaro!')}},5000);
+setInterval(pasear,8000);
+setInterval(()=>{if(juego||ocupado||s.duerme||!s.nombre||D.open||N.open||document.hidden)return;const p=MED.map(m=>m[0]).sort((a,b)=>s[a]-s[b])[0];decir(azar(FRASES[s[p]<35?p:'bien']))},15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){avanzar();pintar();regalo()}});
+// ---------- nube: el mismo capibara en la PC y en el celular ----------
+function adoptar(o){if(juego||!o?.nombre)return;const r=sano(o),mismo=r.nacio===s.nacio;if(s.nombre&&(mismo?r.saved<=s.saved:r.nacio>s.nacio))return;
+ s=r;try{localStorage.setItem(CLAVE,JSON.stringify(s))}catch{}avanzar();pintar();if(N.open)N.close()}
+async function conectar(){try{if(!window.claude?.use)return;const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
+ const doc=db.doc(`data/users/${id}/mascota`);await new Promise(ok=>doc.onSnapshot(sn=>{const hay=sn.exists;if(hay)adoptar(sn.data());if(sn.metadata?.fromCache)return;
+  if(!nube){nube=doc;const o=hay?sn.data():null;if(s.nombre&&(!o||s.saved>o.saved||s.nacio!==o.nacio))subir()}ok()},e=>{console.warn('Sin nube',e);ok()}))}catch(e){console.warn('Sin nube',e)}}
+avanzar();pintar();
+const saludo=()=>{const t=MED.find(m=>s[m[0]]<25);decir(s.duerme?'Zzz…':t?azar(FRASES[t[0]]):`¡Hola! Te estaba esperando.`,5000);regalo()};
+if(s.nombre)saludo();
+Promise.race([conectar(),new Promise(r=>setTimeout(r,10000))]).then(()=>{if(!s.nombre)pedirNombre();else if($('globo').classList.contains('no'))saludo()});
+if(!s.nombre)decir('Despertando al capibara…',10000);
+}
+</script>
+<script>
+// Instalable y sin internet: solo cuando se abre desde un sitio web, no desde un archivo.
+try{if(location.protocol.startsWith('http')&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
+</script>
+</body>
+</html>
