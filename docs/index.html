@@ -266,7 +266,7 @@ const $=i=>document.getElementById(i),R=document.documentElement,E=$('escena'),P
  quieto=matchMedia('(prefers-reduced-motion:reduce)').matches,PC=matchMedia('(pointer:fine)').matches;
 // ---------- datos del juego (para agregar comidas o accesorios, sumalos acá) ----------
 const MED=[['comida','Comida','#ffb13d'],['diversion','Diversión','#ff7fa5'],['energia','Energía','#ffe066'],['limpieza','Limpieza','#7fd8e0']];
-const BAJA={comida:8,diversion:9,energia:6,limpieza:5};           // puntos por hora
+const BAJA={comida:8,diversion:9,energia:3,limpieza:5};           // puntos por hora
 const SUENO=100;                                                 // energía que recupera por hora durmiendo
 const COMIDAS=[{id:'pasto',n:'Pasto',p:0,c:18,d:0},{id:'naranja',n:'Naranja',p:3,c:25,d:6},{id:'choclo',n:'Choclo',p:5,c:40,d:5},{id:'sandia',n:'Sandía',p:8,c:55,d:15}];
 const ACC=[{id:'naranja',n:'Naranja',p:15,z:'cabeza',v:'228 4 56 60'},{id:'flor',n:'Flor',p:20,z:'cabeza',v:'218 22 66 60'},{id:'bufanda',n:'Bufanda',p:35,z:'cuello',v:'164 78 100 176'},{id:'paja',n:'Sombrero',p:40,z:'cabeza',v:'180 2 144 78'},{id:'lentes',n:'Anteojos',p:50,z:'cara',v:'220 56 104 60'},{id:'pajaro',n:'Benteveo',p:80,z:'lomo',v:'70 50 86 68'},{id:'corona',n:'Corona',p:150,z:'cabeza',v:'208 2 92 66'}];
@@ -362,7 +362,7 @@ async function nadar(){if(s.duerme){decir('Está durmiendo. Tocá Despertar prim
  P.classList.remove('camina','izq');P.classList.add('agua');E.classList.add('nadando');ocupado=false;salpicar(10);nota(587,440,330);clase('feliz',1600);
  tNado=setInterval(chapotear,3000);tBrazada=setTimeout(brazada,1200)}
 function brazada(){if(!nado||quieto)return;const m=Math.max(0,E.clientWidth/2-P.offsetWidth*.3),nx=(x>0?-1:1)*Math.random()*Math.min(m,460),seg=Math.max(1,Math.abs(nx-x)/45);mover(nx,seg);tBrazada=setTimeout(brazada,seg*1000+900)}
-function chapotear(){if(!nado||document.hidden)return;sumar({diversion:1.5,energia:-1,limpieza:s.limpieza<70?1.5:0,xp:++vueltas%4?0:1});if(s.energia<10)salirAgua('Ya nadé bastante. Estoy fundido.')}
+function chapotear(){if(!nado||document.hidden)return;sumar({diversion:1.5,energia:-.25,limpieza:s.limpieza<70?1.5:0,xp:++vueltas%4?0:1});if(s.energia<10)salirAgua('Ya nadé bastante. Estoy fundido.')}
 async function salirAgua(t){if(!nado||ocupado)return;ocupado=true;nado=false;clearInterval(tNado);clearTimeout(tBrazada);salpicar(8);nota(330,440,587);
  P.classList.remove('agua');E.classList.remove('nadando');P.style.setProperty('--y','0px');P.style.setProperty('--s',1);P.classList.add('camina');mover(0,.9);guardar();pintar();await espera(900);
  P.classList.remove('camina','izq');ocupado=false;decir(t||azar(['¡Qué chapuzón!','Me sacudo y listo.','Quedé fresquito.']))}
@@ -440,9 +440,9 @@ function cuadroTorre(t){const j=juego;if(!j?.torre)return;const dt=Math.min(.05,
  if(j.fin&&j.seg>=j.fin)return terminar();requestAnimationFrame(cuadroTorre)}
 function terminarTorre(j){E.classList.remove('torre');P.style.setProperty('--y','0px');$('fondo').style.transform=E.style.backgroundPositionY='';$('tiempo').removeAttribute('aria-label');
  const parte=lim(j.seg/30,0,1),gana=Math.round(j.pts*.7),rec=j.pts>s.recordTorre;if(rec)s.recordTorre=j.pts;
- sumar({plata:gana,diversion:35*parte,energia:-8*parte,comida:-4*parte,xp:Math.round(8*parte)});return[gana,rec,s.recordTorre]}
+ sumar({plata:gana,diversion:35*parte,energia:-4*parte,comida:-4*parte,xp:Math.round(8*parte)});return[gana,rec,s.recordTorre]}
 function terminar(){const j=juego;if(!j)return;juego=null;j.cosas.forEach(c=>c.el.remove());$('marcador').hidden=true;E.classList.remove('jugando');P.classList.remove('camina','izq');x=0;P.style.setProperty('--x','0px');
- let gana,rec,mejor;if(j.torre)[gana,rec,mejor]=terminarTorre(j);else{const parte=lim((30-j.fin)/30,0,1);gana=Math.round(j.pts*.6);rec=j.pts>s.record;if(rec)s.record=j.pts;mejor=s.record;sumar({plata:gana,diversion:35*parte,energia:-12*parte,comida:-5*parte,limpieza:-10*parte,xp:Math.round(8*parte)})}
+ let gana,rec,mejor;if(j.torre)[gana,rec,mejor]=terminarTorre(j);else{const parte=lim((30-j.fin)/30,0,1);gana=Math.round(j.pts*.6);rec=j.pts>s.record;if(rec)s.record=j.pts;mejor=s.record;sumar({plata:gana,diversion:35*parte,energia:-5*parte,comida:-5*parte,limpieza:-10*parte,xp:Math.round(8*parte)})}
  clase('salta',1100);chispas('i-moneda',Math.min(8,gana));nota(523,659,784);decir(`${rec?'¡Récord! ':''}${j.pts} ${j.pts===1?'punto':'puntos'}: ganaste ${gana} ${gana===1?'moneda':'monedas'}.${rec?'':' Tu récord es '+mejor+'.'}`,5500);$('b-jugar').focus({preventScroll:true})}
 $('salir').onclick=()=>lava?finBano():terminar();
 const lavar=e=>{if(!lava||e.target.closest('#marcador'))return;const r=E.getBoundingClientRect();llevar(e.clientX-r.left,e.clientY-r.top);if(e.buttons)for(const c of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){if(!lava)break;frotar(c.clientX,c.clientY)}};
