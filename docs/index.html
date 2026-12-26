@@ -260,6 +260,7 @@ const $=i=>document.getElementById(i),R=document.documentElement,E=$('escena'),P
 // ---------- datos del juego (para agregar comidas o accesorios, sumalos acá) ----------
 const MED=[['comida','Comida','#ffb13d'],['diversion','Diversión','#ff7fa5'],['energia','Energía','#ffe066'],['limpieza','Limpieza','#7fd8e0']];
 const BAJA={comida:8,diversion:9,energia:6,limpieza:5};           // puntos por hora
+const SUENO=100;                                                 // energía que recupera por hora durmiendo
 const COMIDAS=[{id:'pasto',n:'Pasto',p:0,c:18,d:0},{id:'naranja',n:'Naranja',p:3,c:25,d:6},{id:'choclo',n:'Choclo',p:5,c:40,d:5},{id:'sandia',n:'Sandía',p:8,c:55,d:15}];
 const ACC=[{id:'naranja',n:'Naranja',p:15,z:'cabeza',v:'228 4 56 60'},{id:'flor',n:'Flor',p:20,z:'cabeza',v:'218 22 66 60'},{id:'bufanda',n:'Bufanda',p:35,z:'cuello',v:'164 78 100 176'},{id:'paja',n:'Sombrero',p:40,z:'cabeza',v:'180 2 144 78'},{id:'lentes',n:'Anteojos',p:50,z:'cara',v:'220 56 104 60'},{id:'pajaro',n:'Benteveo',p:80,z:'lomo',v:'70 50 86 68'},{id:'corona',n:'Corona',p:150,z:'cabeza',v:'208 2 92 66'}];
 const ACCIONES=[['comer','Comer','i-sandia'],['jugar','Jugar','i-pelota'],['banar','Bañar','i-bano'],['nadar','Nadar','i-nadar'],['dormir','Dormir','i-luna'],['tienda','Tienda','i-tienda']];
@@ -274,7 +275,7 @@ try{s=sano(JSON.parse(localStorage.getItem(CLAVE)));mudo=localStorage.getItem(CL
 // El tiempo pasa aunque el juego esté cerrado: se calcula por la hora guardada.
 function avanzar(){const a=Date.now();let h=(a-s.t)/36e5;s.t=a;if(!(h>0))return;h=Math.min(h,240);
  const baja=(h,f)=>{for(const k in BAJA)if(k!=='energia'||f===1)s[k]=lim(s[k]-BAJA[k]*h*f)};
- if(s.duerme){const falta=(100-s.energia)/25,d=Math.min(h,falta);s.energia=lim(s.energia+d*25);baja(d,.4);h-=d;if(s.energia>=99.9){s.duerme=false}}
+ if(s.duerme){const falta=(100-s.energia)/SUENO,d=Math.min(h,falta);s.energia=lim(s.energia+d*SUENO);baja(d,.4);h-=d;if(s.energia>=99.9){s.duerme=false}}
  if(h>0&&!s.duerme)baja(h,1)}
 const nivel=()=>Math.floor(Math.sqrt(s.xp/15))+1,etapa=()=>nivel()<4?'Cría':nivel()<8?'Joven':'Adulto';
 function guardar(){if(!s.nombre)return;s.saved=Date.now();try{localStorage.setItem(CLAVE,JSON.stringify(s))}catch{}
