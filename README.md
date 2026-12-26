@@ -1,6 +1,6 @@
 # Mi capibara
 
-Mascota virtual para PC y celular: se la alimenta, se la baña, nada en la laguna, duerme, juega y usa accesorios.
+Mascota virtual para PC y celular: se la alimenta, se la baña, nada en la laguna, duerme, juega (atrapar naranjas y torre de naranjas) y usa accesorios.
 
 - **Usarla en Windows:** descargar el proyecto (Code → Download ZIP), descomprimirlo y hacer doble clic en `ABRIR CAPIBARA.bat`.
 - **Publicada con GitHub Pages:** https://javierrocholl-prog.github.io/mi-primer-proyecto/ (Settings → Pages, rama `main`, carpeta `/docs`). Se actualiza sola con cada cambio.
