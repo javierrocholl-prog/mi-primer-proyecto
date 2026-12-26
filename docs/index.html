@@ -573,7 +573,7 @@ function apretar(){const j=juego;if(j?.buceo){j.ap=true;return}if(!j?.pesca||j.a
  else if(j.fase==='espera'){if(j.pez?.toques!=null){decir('¡Muy pronto! Lo espantaste.',2200);espantar(j.pez)}else decir('Recogiste el anzuelo.',1600);recoger()}
  else if(j.fase==='pica'){enganchar()}
  else if(j.fase==='ficha'&&j.tf>.5){$('ficha').hidden=true;recoger(true)}}
-function aflojar(){const j=juego;if(j?.buceo){j.ap=false;return}if(!j?.pesca||!j.apretado)return;j.apretado=false;
+function aflojar(e){const j=juego;if(j?.buceo){if(e?.pointerId==null)j.ap=false;if(e&&(e.pointerId==null||e.pointerId===j.dedo))j.meta=j.dedo=null;return}if(!j?.pesca||!j.apretado)return;j.apretado=false;
  if(j.fase==='carga'){const p=puntaCana(0);j.ini={x:p.x,y:p.y};j.fin={x:Math.max(p.x+8,j.muelle+24)+j.fuerza*(j.W-26-Math.max(p.x+8,j.muelle+24)),y:j.S};pasarA('vuela');nota(392,523,659)}}
 function espantar(p){if(!p)return;p.va=null;p.toques=null;p.huye=2.5;p.dir=Math.random()<.5?1:-1;juego.pez=null}
 function gastar(){const j=juego;j.carn--;j.usadas++;verPesca()}
@@ -630,16 +630,16 @@ function finPesca(j){vibrar(0);E.classList.remove('pescando');$('tension').hidde
  const parte=j.usadas/CARNADAS;sumar({diversion:35*parte,energia:-5*parte,comida:-4*parte});if(j.cant)clase('salta',1100);nota(523,659,784);
  decir(j.cant?`Pesqué ${j.cant} ${j.cant===1?'vez':'veces'} y juntamos ${j.gan} monedas. Álbum: ${juntados()} de ${PECES.length}.`:j.usadas?'Hoy no hubo suerte. ¡Mañana pican!':'Otro día pescamos.',5500);$('b-jugar').focus({preventScroll:true})}
 // ---------- juego: buceo ----------
-// Mantener apretado baja, soltar sube. El aire se gasta abajo y se recupera en la superficie o con burbujas.
-const aireMax=()=>s.puesto.cuerpo==='buzo'?22:15; // segundos bajo el agua; con el traje de buzo, más
+// Capi sigue la altura del dedo (o del mouse apretado); al soltar flota despacio. Con teclado: apretar baja, soltar sube. El aire se gasta abajo y se recupera en la superficie o con burbujas.
+const aireMax=()=>s.puesto.cuerpo==='buzo'?28:20; // segundos bajo el agua; con el traje de buzo, más
 function subirFondo(S){$('fondo').style.transform='';const m=$('fondo').getScreenCTM();$('fondo').style.transform=`translateY(${S-(new DOMPoint(0,652).matrixTransform(m).y-E.getBoundingClientRect().top)}px)`}
 function bucear(){clearTimeout(pasear.t);P.classList.remove('izq');P.classList.add('camina');E.classList.add('jugando','buceando');x=0;P.style.setProperty('--t','0s');
- juego={buceo:true,u:performance.now(),seg:0,dist:0,vidas:3,mon:0,aire:1,vy:0,y:0,ap:false,cosas:[],prox:0,medio:null,inv:0,iman:0,fin:0,sube:false,W:0,H:0,bur:0,racha:0,tr:0,ult:''};
- $('marcador').hidden=false;pintar();armarBuceo();juego.y=juego.S+juego.ch*.15;juego.prox=juego.W*.9;verBuceo();$('tension').hidden=false;$('tension').className='aire';
- $('salir').focus({preventScroll:true});nota(330,440,587);decir(PC?'Mantené apretado (o la barra espaciadora) para bajar. Soltá para subir a respirar.':'Mantené apretado para bajar. Soltá para subir a respirar.',4200);requestAnimationFrame(cuadroBuceo)}
+ juego={buceo:true,u:performance.now(),seg:0,dist:0,vidas:3,mon:0,aire:1,vy:0,y:0,ap:false,meta:null,dedo:null,suave:false,cosas:[],prox:0,medio:null,inv:0,iman:0,fin:0,sube:false,W:0,H:0,bur:0,racha:0,tr:0,ult:''};
+ $('marcador').hidden=false;pintar();armarBuceo();juego.y=juego.S+juego.ch*.15;juego.prox=juego.W*1.3;verBuceo();$('tension').hidden=false;$('tension').className='aire';
+ $('salir').focus({preventScroll:true});nota(330,440,587);decir(PC?'Mantené el mouse apretado y movelo: capi lo sigue. O bajá con la barra espaciadora.':'Apoyá el dedo y movelo arriba y abajo: capi lo sigue.',4500);requestAnimationFrame(cuadroBuceo)}
 function verBuceo(){const j=juego;$('tiempo').innerHTML=[0,1,2].map(i=>`<svg class="${i<j.vidas?'':'no'}" aria-hidden="true"><use href="#i-corazon"/></svg>`).join('');$('tiempo').setAttribute('aria-label',j.vidas+' vidas');$('puntos').innerHTML=svg('i-moneda')+j.mon}
 function armarBuceo(){const j=juego,W=j.W=E.clientWidth,H=j.H=E.clientHeight,antes=j.S?(j.y-j.S)/(j.F-j.S):0;
- const S=j.S=W<600?Math.max(H*.21,136):lim(H*.21,H<380?62:106,150),F=j.F=H-24;j.cw=Math.min(W*.3,H*.3,165);j.ch=j.cw*.62;j.cx=Math.max(W*.24,j.cw*.55);j.v0=lim(W*.45,175,330);j.y=S+antes*(F-S);subirFondo(S);
+ const S=j.S=W<600?Math.max(H*.21,136):lim(H*.21,H<380?62:106,150),F=j.F=H-24;j.cw=Math.min(W*.3,H*.3,165);j.ch=j.cw*.62;j.cx=Math.max(W*.24,j.cw*.55);j.v0=lim(W*.38,150,280);j.y=S+antes*(F-S);subirFondo(S);
  $('pescaF').setAttribute('viewBox',`0 0 ${W} ${H}`);$('pescaD').setAttribute('viewBox',`0 0 ${W} ${H}`);
  const T=720,n=Math.ceil(W/T)+1,rep=f=>Array.from({length:n},(_,i)=>`<g transform="translate(${i*T} 0)">${f()}</g>`).join('');
  const lejos=()=>`<path d="M0 ${F}V${F-50}q60 -46 120 -8t120 -14 120 10 120 -26 120 20 120 18V${F}z" fill="var(--hondo)" opacity=".55"/>`+[70,250,420,610].map((a,i)=>`<path d="M${a} ${F}q-14 -${50+i*12} 4 -${100+i*22}M${a+16} ${F}q12 -40 0 -${70+i*14}" stroke="var(--hondo)" stroke-width="9" fill="none" stroke-linecap="round" opacity=".5"/>`).join('');
@@ -653,13 +653,13 @@ const dib=(id,w,h=w)=>`<use href="#${id}" x="${-w/2}" y="${-h/2}" width="${w}" h
 function madera(cx,dir,L){const j=juego,b=dir>0?j.S:j.F+4,ext=dir>0?-26:0;
  poner(dir>0?'rama':'tronco',cx,b,`<path d="M-15 ${ext}L-9 ${dir*(L-10)}q9 ${dir*12} 18 0L15 ${ext}z" fill="#6b4423"/><path d="M-7 ${ext}L-3 ${dir*(L-16)}" stroke="#94643a" stroke-width="5" stroke-linecap="round"/><path d="M9 ${dir*L*.4}l17 ${dir*-16}M-9 ${dir*L*.62}l-17 ${dir*-15}M6 ${dir*L*.78}l13 ${dir*-12}" stroke="#6b4423" stroke-width="7" stroke-linecap="round"/><g fill="#4f9a4a"><ellipse cx="29" cy="${dir*(L*.4-20)}" rx="10" ry="6" transform="rotate(-35 29 ${dir*(L*.4-20)})"/><ellipse cx="-29" cy="${dir*(L*.62-19)}" rx="10" ry="6" transform="rotate(35 -29 ${dir*(L*.62-19)})"/><ellipse cx="22" cy="${dir*(L*.78-16)}" rx="8" ry="5"/></g>${dir>0?'<path d="M-24 -26q24 -16 48 0l-9 12h-30z" fill="#4f9a4a"/>':''}`,{y0:dir>0?b-30:b-L,y1:dir>0?b+L:b})}
 const monedaEn=(cx,cy)=>poner('moneda',cx,cy,dib('i-moneda',30),{r:17});
-function sembrar(){const j=juego,alto=j.F-j.S,cx=j.W+60,r=Math.random(),paso=j.vel*(1.35+Math.random()*.45);j.tr++;
+function sembrar(){const j=juego,alto=j.F-j.S,cx=j.W+60,r=Math.random(),facil=Math.max(0,1-j.seg/45),paso=j.vel*(1.45+facil*.75+Math.random()*.4);j.tr++;
  const fila=(cy,n=3,arco=0)=>{for(let i=0;i<n;i++){const q=i-(n-1)/2;monedaEn(cx+q*38,lim(cy+arco*(1-(q/(n/2))**2),j.S+22,j.F-20))}};
  const pasa=j.ch*.85+10;
- if(j.tr>5&&r<.2){const hueco=Math.max(j.ch*2.3,alto*.44),c=j.S+hueco/2+20+Math.random()*(alto-hueco-40);madera(cx,1,c-hueco/2-j.S);madera(cx,-1,j.F+4-c-hueco/2);fila(c,2)}
- else if(j.tr>3&&r<.42){const w=62*lim(j.W/560,.8,1.1),cy=j.S+alto*(.25+Math.random()*.6);poner('palometa',cx+60,cy,`<g transform="scale(-1 1)">${dib('p-palometa',w,w/2)}</g>`,{r:w*.27,extra:55+Math.random()*50,y0:cy,o:Math.random()*6});fila(cy>j.S+alto/2?cy-j.ch*1.5:cy+j.ch*1.5)}
- else if(r<.7){const L=alto*(.3+Math.random()*.27);madera(cx,1,L);fila(j.S+L+pasa*.55,3,10)}
- else{const L=alto*(.3+Math.random()*.27);madera(cx,-1,L);fila(j.F-L-pasa*.55,3,-10)}
+ if(j.tr>8&&r<.2){const hueco=Math.max(j.ch*2.3,alto*.44),c=j.S+hueco/2+20+Math.random()*(alto-hueco-40);madera(cx,1,c-hueco/2-j.S);madera(cx,-1,j.F+4-c-hueco/2);fila(c,2)}
+ else if(j.tr>4&&r<.38){const w=62*lim(j.W/560,.8,1.1),cy=j.S+alto*(.25+Math.random()*.6);poner('palometa',cx+60,cy,`<g transform="scale(-1 1)">${dib('p-palometa',w,w/2)}</g>`,{r:w*.27,extra:35+Math.random()*45,y0:cy,o:Math.random()*6});fila(cy>j.S+alto/2?cy-j.ch*1.5:cy+j.ch*1.5)}
+ else if(r<.7){const L=alto*(.32-facil*.1+Math.random()*(.25-facil*.05));madera(cx,1,L);fila(j.S+L+pasa*.55,3,10)}
+ else{const L=alto*(.32-facil*.1+Math.random()*(.25-facil*.05));madera(cx,-1,L);fila(j.F-L-pasa*.55,3,-10)}
  // a mitad de camino: algo para ayudar o para tentar
  const q=Math.random(),mx=cx+paso/2;
  if(q<(j.aire<.45?.5:.16))poner('burbuja',mx,j.S+alto*(.4+Math.random()*.4),dib('i-burbuja',46),{r:24});
@@ -671,16 +671,17 @@ function golpe(t){const j=juego;if(j.inv>0||j.fin)return;j.vidas--;j.inv=1.5;j.r
 function cuadroBuceo(t){const j=juego;if(!j?.buceo)return;const dt=Math.min(.05,Math.max(0,(t-j.u)/1000));j.u=t;j.seg+=dt;
  if(E.clientWidth!==j.W||E.clientHeight!==j.H)armarBuceo();
  const S=j.S,F=j.F,alto=F-S,tope=S+j.ch*.12,piso=F-j.ch*.42,vm=alto*1.05;
- j.vel=j.v0*Math.min(1.9,1+j.seg*.009);const dx=j.fin?0:j.vel*dt;j.dist+=dx;
+ j.vel=j.v0*Math.min(1.75,1+j.seg*.006);const dx=j.fin?0:j.vel*dt;j.dist+=dx;
  // movimiento de capi
- const baja=j.ap&&!j.sube&&!j.fin;j.vy+=(baja?1:-.8)*alto*3.6*dt;j.vy*=1-1.6*dt;j.vy=lim(j.vy,-vm,vm);j.y+=j.vy*dt;
+ const libre=!j.sube&&!j.fin;if(libre&&j.meta!=null)j.vy+=(lim((lim(j.meta,tope,piso)-j.y)*13,-alto*2.6,alto*2.6)-j.vy)*Math.min(1,dt*24);
+ else{j.vy+=(libre&&j.ap?1:j.suave&&libre?-.22:-.8)*alto*3.6*dt;j.vy*=1-(j.suave&&!j.ap?3:1.6)*dt;j.vy=lim(j.vy,-vm,vm)}j.y+=j.vy*dt;
  if(j.y<tope){if(j.vy<-alto*.45)for(let i=0;i<5;i++)gota(j.cx+Math.random()*50-25,S,'i-gota');j.y=tope;j.vy=0;j.sube=false}if(j.y>piso){j.y=piso;j.vy=Math.min(0,j.vy)}
  const arriba=j.y<S+j.ch*.32;j.aire=lim(j.aire+(arriba?.75:-1/aireMax())*dt,0,1);if(!j.aire&&!j.sube&&!j.fin){j.sube=true;j.inv=0;golpe('¡Me quedé sin aire!')}
  if(!arriba&&(j.bur-=dt)<0){j.bur=.7+Math.random()*.5;gota(j.cx+j.cw*.4,j.y-j.ch*.35,'i-burbuja')}
  j.inv=Math.max(0,j.inv-dt);j.iman=Math.max(0,j.iman-dt);
  // obstáculos y premios
  if(!j.fin&&(j.prox-=dx)<=0)j.prox=sembrar();
- const rx=j.cw*.33,ry=j.ch*.27;
+ const rx=j.cw*.28,ry=j.ch*.22; // choque más chico que el dibujo, para perdonar roces
  j.cosas=j.cosas.filter(c=>{c.x-=dx+(c.extra&&!j.fin?c.extra*dt:0);if(c.t==='palometa')c.y=c.y0+Math.sin(j.seg*2.4+c.o)*16;
   if(c.t==='moneda'&&j.iman){const a=j.cx-c.x,b=j.y-c.y,d=Math.hypot(a,b);if(d<190){c.x+=a/d*430*dt;c.y+=b/d*430*dt}}
   let toca;if(c.y1!=null){const px=Math.max(0,Math.abs(c.x-j.cx)-11),py=Math.max(0,c.y0-j.y,j.y-c.y1);toca=(px/rx)**2+(py/ry)**2<1}else{const px=Math.max(0,Math.abs(c.x-j.cx)-rx*.7),py=Math.max(0,Math.abs(c.y-j.y)-ry*.7);toca=px*px+py*py<c.r*c.r}
@@ -693,7 +694,7 @@ function cuadroBuceo(t){const j=juego;if(!j?.buceo)return;const dt=Math.min(.05,
   c.el.setAttribute('transform',`translate(${c.x} ${c.y})`+(c.t==='moneda'?` scale(${.72+.28*Math.cos(j.seg*4+c.x*.01)} 1)`:''));return true});
  $('bCerca').setAttribute('transform',`translate(${-(j.dist%720)} 0)`);$('bLejos').setAttribute('transform',`translate(${-(j.dist*.35%720)} 0)`);$('bOla').setAttribute('transform',`translate(${-(j.dist%80)} 0)`);
  // dibujo de capi: gira alrededor de su centro
- const k=P.offsetWidth/400,s0=j.cw/P.offsetWidth,ang=lim(j.vy/vm*34,-26,30)+Math.sin(j.seg*5)*2,ra=ang*Math.PI/180,u=118*k*s0;
+ const k=P.offsetWidth/400,s0=j.cw/P.offsetWidth,ang=lim(j.vy/vm*26,-24,26)+Math.sin(j.seg*5)*2,ra=ang*Math.PI/180,u=118*k*s0;
  P.style.setProperty('--s',s0);P.style.setProperty('--r',ang+'deg');P.style.setProperty('--x',j.cx-u*Math.sin(ra)-j.W/2+'px');P.style.setProperty('--y',j.y+u*Math.cos(ra)-(P.offsetTop+k*292)+'px');P.style.opacity=j.inv&&!j.fin&&Math.sin(j.seg*28)<0?.35:1;
  const B=$('tension');B.style.setProperty('--a',j.aire*100+'%');B.classList.toggle('poco',j.aire<.3);const tx=j.aire<.3?'¡Subí a respirar!':j.iman?'Aire · imán '+Math.ceil(j.iman)+' s':'Aire';if(tx!==j.ult)B.firstElementChild.textContent=j.ult=tx;
  if(j.aire<.3&&!arriba&&(j.pit=(j.pit||0)-dt)<0){j.pit=.7;nota(350);vibrar(45)}
@@ -708,10 +709,12 @@ $('salir').onclick=()=>lava?finBano():terminar();
 const lavar=e=>{if(!lava||e.target.closest('#marcador'))return;const r=E.getBoundingClientRect();llevar(e.clientX-r.left,e.clientY-r.top);if(e.buttons)for(const c of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){if(!lava)break;frotar(c.clientX,c.clientY)}};
 E.addEventListener('pointerdown',lavar);E.addEventListener('pointermove',lavar);
 const dedo=e=>{if(juego&&!juego.torre&&!juego.pesca&&!juego.buceo&&!e.target.closest('#marcador')){const r=E.getBoundingClientRect(),m=r.width/2-60;juego.meta=lim(e.clientX-r.left-r.width/2,-m,m)}};
-E.addEventListener('pointerdown',dedo);E.addEventListener('pointerdown',e=>{if(!e.target.closest('#marcador')){soltarNaranja();apretar()}});for(const v of ['pointerup','pointercancel','blur'])addEventListener(v,aflojar);E.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)dedo(e)});
+E.addEventListener('pointerdown',dedo);E.addEventListener('pointerdown',e=>{if(!e.target.closest('#marcador')){if(juego?.buceo){juego.dedo=e.pointerId;juego.suave=true;guiar(e);return}soltarNaranja();apretar()}});
+const guiar=e=>{const j=juego;if(j?.buceo&&e.pointerId===j.dedo)j.meta=e.clientY-E.getBoundingClientRect().top};addEventListener('pointermove',guiar);E.addEventListener('contextmenu',e=>e.preventDefault());
+for(const v of ['pointerup','pointercancel','blur'])addEventListener(v,aflojar);E.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)dedo(e)});
 // ---------- teclado ----------
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;tec[e.key]=true;
- if(juego){if(e.key==='Escape'||e.key==='Backspace'){e.preventDefault();terminar()}else if((juego.torre||juego.pesca||juego.buceo)&&[' ','Enter','ArrowDown'].includes(e.key)){e.preventDefault();if(!e.repeat){soltarNaranja();apretar()}}else if(e.key.startsWith('Arrow'))e.preventDefault();return}
+ if(juego){if(e.key==='Escape'||e.key==='Backspace'){e.preventDefault();terminar()}else if((juego.torre||juego.pesca||juego.buceo)&&[' ','Enter','ArrowDown'].includes(e.key)){e.preventDefault();if(!e.repeat){if(juego.buceo)juego.suave=false;soltarNaranja();apretar()}}else if(e.key.startsWith('Arrow'))e.preventDefault();return}
  if(N.open)return;
  if(lava){if(e.key==='Escape'||e.key==='Backspace'){e.preventDefault();finBano()}
   else if(e.key===' '||e.key.startsWith('Arrow')){e.preventDefault();const i=lava.z.findIndex(z=>z===lava.paso),q=new DOMPoint(...ZONAS[i]).matrixTransform($('cuerpo').getScreenCTM()),b=E.getBoundingClientRect();llevar(q.x-b.left,q.y-b.top);frotar(q.x,q.y)}return}
